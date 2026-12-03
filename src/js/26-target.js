@@ -401,12 +401,16 @@ function renderAoe(soft){
         '<div class="aoesvrow"><button type="button" class="btn small" data-aoe="roll">\ud83c\udfb2 Roll for NPCs</button>'+(attMode?'<span class="aoeon">Success\u2192'+segOf('onsave',A.onSave,[['half','Half'],['none','None']],'Damage on a success')+'</span>':'')+'</div></div>':'')+'</div>';
   }
   var cls=A.kind==='dmg'?'dmg':A.kind==='heal'?'heal':A.kind==='temp'?'temp':'cond';
+  /* Rebuilding the window must not throw the scroll back to the top (on phones the whole body scrolls). */
+  var keep=['.aoebody','.aoectl','.aoeright','.aoelist'].map(function(q){var n=el.querySelector(q);return n?n.scrollTop:0;});
+  var wasOpen=!!el.querySelector('.aoemodal');
   el.innerHTML='<div class="scrim open" data-aoe="close"></div><div class="qrmodal aoemodal" role="dialog" aria-modal="true" aria-label="Target"><div class="dhead"><h2>Target</h2><span class="aoegn">'+(sel?sel+' selected':'')+'</span><button type="button" class="btn small" data-aoe="close">Close</button></div>'+
     '<div class="qrbody aoebody"><div class="aoectl"><div class="aoetop">'+kinds+'</div>'+(A.spellTab?spellPaneHTML(A):'')+((A.spellTab&&!A.sp)?'':top2+saves)+
     '<div class="aoefoot"><button type="button" class="btn aoeapply '+cls+'" data-aoe="apply"'+((n&&!(A.spellTab&&!A.sp))?'':' disabled')+'>'+esc(aoeApplyLabel(n))+'</button>'+
     '<p class="help">'+(attMode?(at.use?'Tap Hit or Miss on a row to override it. ':'')+(A.sv?'A passed save reduces the damage marked Save. ':''):'')+'One Undo reverses all of it.</p></div></div>'+
     '<div class="aoeright"><div class="aoepicks">'+pickBtns+'</div>'+
     '<div class="aoelist">'+(T.length?aoeListHTML(T):'<p class="help">No one is in the fight yet.</p>')+'</div></div></div></div>';
+  if(wasOpen)['.aoebody','.aoectl','.aoeright','.aoelist'].forEach(function(q,i){var n=el.querySelector(q);if(n&&keep[i])n.scrollTop=keep[i];});
 }
 
 function aoeApply(){

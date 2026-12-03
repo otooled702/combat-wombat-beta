@@ -1,0 +1,12 @@
+/* ================================================================
+   Resistance icons on the DM card (12b-resist-icons.js)
+   ================================================================ */
+.resrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rsec{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;border:1.5px solid color-mix(in srgb,var(--gc) 72%,var(--text));border-radius:10px;padding:2px 6px 4px}
+.rshead{display:inline-flex;align-items:center;gap:3px;font-size:10px;line-height:1;letter-spacing:.02em;color:color-mix(in srgb,var(--gc) 72%,var(--text))}
+.rshead svg{display:block}
+.rsicons{display:inline-flex;gap:3px;align-items:center}
+.rchip{position:relative;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;color:color-mix(in srgb,var(--rc,var(--muted)) 78%,var(--text));background:color-mix(in srgb,var(--rc,var(--muted)) 16%,var(--panel2))}
+.rchip svg{display:block}
+.rnm{position:absolute;right:-4px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:var(--panel);border:1.5px solid var(--text);color:var(--text);display:grid;place-items:center}
+.row.collapsed .resrow{display:none}

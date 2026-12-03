@@ -762,7 +762,7 @@ def t_top_bar(b):
         check('%s: icons are icon-sized' % sk, len(icons) == 2 and all(10 <= w <= 24 for w in icons), icons)
         check('%s: the combat bar stays slim' % sk, dm.eval_on_selector('.ctl', "e=>e.getBoundingClientRect().height") < 110)
         items = dm.eval_on_selector_all('#lnav .nitem', "els=>els.map(e=>{const r=e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]})")
-        check('%s: menu items are a comfortable size' % sk, len(items) == 7 and all(36 <= h <= 56 and w >= 150 for w, h in items), items)
+        check('%s: menu items are a comfortable size' % sk, len(items) == 9 and all(36 <= h <= 56 and w >= 150 for w, h in items), items)
     check('no page errors', not dm._errs, dm._errs); ctx.close()
 
 
@@ -1278,7 +1278,7 @@ def t_library_mobile(b):
 def t_side_and_screen(b):
     ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); dm = basic_table(ctx); nxt(dm)
     labels = [t.strip() for t in dm.locator('#lnav .nitem .nl').all_text_contents()]
-    check('the left menu lists the top-level items in order', labels == ['Combat monitor', 'Manage encounter', 'Add new', 'Party', 'Library', 'QR codes', 'Settings'], labels)
+    check('the left menu lists the top-level items in order', labels == ['Combat monitor', 'Manage encounter', 'Add new', 'Campaign', 'Party', 'Library', 'Quick Reference', 'QR codes', 'Settings'], labels)
     check('the collapse button sits beside the logo at the top of the menu', dm.locator('#lnav .nhead .brand').count() == 1 and dm.locator('#lnav .nhead .navtoggle').count() == 1 and dm.locator('#lnav .navtoggle').get_attribute('aria-label') == 'Collapse the menu')
     w0 = dm.eval_on_selector('.listwrap', "e=>e.getBoundingClientRect().width")
     dm.click('#lnav .navtoggle'); dm.wait_for_timeout(250)
@@ -3721,8 +3721,166 @@ def t_spell_descriptions(b):
     errs += m._errs; ctx.close()
     check('no page errors', not errs, errs)
 
+def t_phone_fixes_dec(b):
+    """Target window keeps its scroll on a phone; AC clears the point of the shield; library monsters get all six saves."""
+    errs = []
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce'); m = basic_table(ctx)
+    for i in range(8): add_npc(m, 'Orc %d' % (i + 1), 5, 15)
+    m.set_viewport_size({'width': 390, 'height': 844}); m.wait_for_timeout(300)   # page() starts at 1440 wide
+    tgt(m); m.wait_for_timeout(250)
+    sc = m.evaluate("()=>{const b=document.querySelector('.aoebody'); b.scrollTop=300; return b.scrollTop}")
+    check('phone: the Target window body scrolls (setup)', sc > 100, sc)
+    rows = m.locator('#aoepanel .aoelist [data-aoe=tog]')
+    for i in (3, 4, 5): rows.nth(i).click(); m.wait_for_timeout(120)
+    after = m.evaluate("()=>document.querySelector('.aoebody').scrollTop")
+    check('phone: picking targets does not scroll the Target window back to the top (%s -> %s)' % (sc, after), abs(after - sc) <= 2, after)
+    check('phone: the picks registered', m.locator('#aoepanel .aoegn').inner_text().startswith('3'))
+    m.click('[data-aoe=pick][data-v=all]'); m.wait_for_timeout(120)
+    check('phone: Select all keeps the scroll too', abs(m.evaluate("()=>document.querySelector('.aoebody').scrollTop") - sc) <= 2)
+    m.keyboard.press('Escape'); m.wait_for_timeout(150)
+    # AC lettering sits clear of the shield point
+    g = m.evaluate("""()=>{const sh=document.querySelector('.row .acshield'), sm=sh.querySelector('small'), a=sh.getBoundingClientRect(), t=sm.getBoundingClientRect();
+      const half=a.width/2, dx=Math.max(Math.abs(t.left-(a.left+half)),Math.abs(t.right-(a.left+half))), edge=a.top+a.height*(1-0.38*dx/half)-3.5;   /* minus the 3px outline, so this is the gap to the visible edge */
+      return {gap:edge-t.bottom,h:a.height}}""")
+    check('phone: "AC" clears the pentagon outline by at least 3 px (gap %.1f)' % g['gap'], g['gap'] >= 3, g)
+    errs += m._errs; ctx.close()
+    # saves: every ability has one
+    ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); dm = basic_table(ctx)
+    lib_open(dm, 'book'); dm.fill('[data-mmsearch]', 'goblin warrior'); dm.wait_for_timeout(250)
+    dm.click('.mmrow:has(b:text-is("Goblin Warrior")) [data-mm=add]'); dm.wait_for_timeout(300); lib_close(dm)
+    st = json.loads(dm.evaluate("localStorage.getItem('initiative-tracker-v1')"))
+    gob = [c for c in st['combatants'] if c['name'].startswith('Goblin Warrior')]
+    ab = (gob[0].get('sheet') or {}).get('ab', {}) if gob else {}
+    check('a library monster gets a saving throw for all six abilities', len(ab) == 6 and all(str(v.get('save', '')).strip() != '' for v in ab.values()), ab)
+    check('a non-proficient save is the ability modifier (DEX 15 -> +2 shown as 2)', gob and ab.get('dex', {}).get('save') == str((int(ab['dex']['score']) - 10) // 2), ab.get('dex'))
+    errs += dm._errs; ctx.close()
+    check('no page errors', not errs, errs)
+
+def t_quick_reference(b):
+    """Quick Reference: opens from the menu, searches spells, conditions and rules, never touches the fight."""
+    errs = []
+    ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); dm = basic_table(ctx)
+    before = dm.evaluate("localStorage.getItem('initiative-tracker-v1')")
+    check('the menu has Quick Reference', dm.locator('#lnav [data-act=qrefOpen]').count() == 1)
+    dm.click('#lnav [data-act=qrefOpen]'); dm.wait_for_timeout(250)
+    check('it opens a dialog with the search box focused', dm.locator('.qrefmodal').count() == 1 and dm.evaluate("document.activeElement.id") == 'qrefq')
+    check('the search box has a visible label', 'search' in dm.inner_text('.qreflab').lower())
+    dm.fill('#qrefq', 'fireball'); dm.wait_for_timeout(150)
+    check('searching a spell finds it, with level and school', dm.locator('.qrefitem.k-spell:has(.qrefname:text-is("Fireball"))').count() == 1 and 'evocation' in dm.inner_text('.qrefitem.k-spell').lower())
+    check('a spell shows its effect and tags up front, like the library', 'dex save' in dm.inner_text('.qrefspell').lower() and dm.locator('.qrefspell .sptag').count() >= 1)
+    check('the search box keeps focus while typing', dm.evaluate("document.activeElement.id") == 'qrefq')
+    dm.click('.qrefspell .qrefdesc summary'); dm.wait_for_timeout(150)
+    check('a spell\u2019s Description opens in place, with its rules text', 'saving throw' in dm.inner_text('.qrefspell .spdbody').lower())
+    dm.fill('#qrefq', 'prone'); dm.wait_for_timeout(150)
+    check('searching "prone" finds the condition and rules that mention it', dm.locator('.qrefitem.k-cond:has(.qrefname:text-is("Prone"))').count() == 1 and dm.locator('.qrefitem.k-rule').count() >= 1)
+    dm.click('.qrefitem.k-cond summary'); dm.wait_for_timeout(100)
+    check('opening a result shows its text', 'crawl' in dm.inner_text('.qrefitem.k-cond .qrefbody').lower())
+    dm.click('.qrefmodal [data-qr=tab][data-v=rule]'); dm.wait_for_timeout(150)
+    check('the Rules tab drops conditions and spells', dm.locator('.qrefitem.k-cond, .qrefitem.k-spell').count() == 0 and dm.get_attribute('[data-qr=tab][data-v=rule]', 'aria-checked') == 'true')
+    dm.fill('#qrefq', 'grapple'); dm.wait_for_timeout(150)
+    check('a rule is found by its name', dm.locator('.qrefitem.k-rule:has(.qrefname:text-is("Grapple"))').count() == 1)
+    dm.fill('#qrefq', 'zzzzqq'); dm.wait_for_timeout(150)
+    check('no match says so', 'nothing matches' in dm.inner_text('#qreflist').lower())
+    dm.click('[data-qr=tab][data-v=all]'); dm.fill('#qrefq', ''); dm.wait_for_timeout(150)
+    check('an empty search caps the list', 0 < dm.locator('.qrefitem').count() <= 60)
+    dm.keyboard.press('Escape'); dm.wait_for_timeout(150)
+    check('Escape closes it', dm.locator('.qrefmodal').count() == 0)
+    check('looking things up changed nothing in the saved table', json.loads(before).get('combatants') == json.loads(dm.evaluate("localStorage.getItem('initiative-tracker-v1')")).get('combatants'))
+    errs += dm._errs; ctx.close()
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce'); m = basic_table(ctx)
+    m.set_viewport_size({'width': 390, 'height': 844}); m.wait_for_timeout(300)
+    if m.locator('#lnav.mobopen').count() == 0: m.click('.hambtn'); m.wait_for_timeout(300)
+    m.click('#lnav [data-act=qrefOpen]'); m.wait_for_timeout(300)
+    check('phone: Quick Reference opens and the menu closes', m.locator('.qrefmodal').count() == 1 and m.locator('#lnav.mobopen').count() == 0)
+    check('phone: no sideways scrolling', not m.evaluate('document.documentElement.scrollWidth>innerWidth+1'))
+    errs += m._errs; ctx.close()
+    check('no page errors', not errs, errs)
+
+def t_campaign_switcher(b):
+    """Campaign menu: create, switch, per-campaign party and saved combats, start a new fight with a campaign's party."""
+    errs = []
+    ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); dm = basic_table(ctx)
+    st = lambda: json.loads(dm.evaluate("localStorage.getItem('initiative-tracker-v1')"))
+    def party_names():
+        nav(dm, 'party'); return dm.eval_on_selector_all('#party .prow .pname b', 'els=>els.map(e=>e.textContent)')
+    def camp_open():
+        dm.click('#lnav [data-act=campOpen]'); dm.wait_for_timeout(250)
+    def camp_make(name):
+        camp_open(); dm.fill('[data-campname]', name); dm.click('.campmodal button[type=submit]'); dm.wait_for_timeout(250); dm.keyboard.press('Escape'); dm.wait_for_timeout(150)
+    check('the menu has a Campaign item', dm.locator('#lnav [data-act=campOpen]').count() == 1)
+    camp_open()
+    check('the window lists "No campaign selected" as current', dm.locator('.camprow.on').count() == 1 and 'no campaign' in dm.inner_text('.camprow.on').lower())
+    dm.fill('[data-campname]', 'Alpha'); dm.click('.campmodal button[type=submit]'); dm.wait_for_timeout(250)
+    check('the first campaign takes the existing players and becomes current', st()['camp'] == 'Alpha' and all(p.get('camp') == 'Alpha' for p in st()['party']) and len(st()['party']) == 2, st()['party'])
+    dm.keyboard.press('Escape'); dm.wait_for_timeout(150)
+    check('the menu shows the current campaign', dm.inner_text('#navCamp') == 'Alpha')
+    add_player(dm, 'Zed', 'Zoe', '20', '14')
+    check('a player added now belongs to the current campaign', [p['camp'] for p in st()['party'] if p['name'] == 'Zed'] == ['Alpha'])
+    camp_make('Beta')
+    check('a new campaign has no players', st()['camp'] == 'Beta' and party_names() == [], party_names())
+    add_player(dm, 'Moss', 'Max', '18', '12')
+    nav(dm, 'manage'); dm.click('[data-act=encSaveAs]'); dm.wait_for_timeout(250)
+    check('Save defaults to the current campaign', dm.input_value('[data-enccamp]') == 'Beta')
+    dm.fill('[data-encname]', 'Cave'); dm.click('.encmodal button[type=submit]'); dm.wait_for_timeout(250)
+    check('the encounter is saved under Beta', [(e['name'], e.get('campaign')) for e in st()['encounters']] == [('Cave', 'Beta')])
+    camp_open(); dm.click('.camprow:has(b:text-is("Alpha")) [data-camp=switch]'); dm.wait_for_timeout(250)
+    check('switching changes the current campaign', st()['camp'] == 'Alpha' and 'current' in dm.inner_text('.camprow.on').lower())
+    check('the Open saved combat button is off when this campaign has none', dm.is_disabled('[data-camp=openfight]'))
+    dm.keyboard.press('Escape'); dm.wait_for_timeout(150)
+    check('the Party list now shows only Alpha players', sorted(party_names()) == ['Alric', 'Rowan', 'Zed'], party_names())
+    nav(dm, 'manage'); dm.click('[data-act=encOpen]'); dm.wait_for_timeout(250)
+    check('Open only lists this campaign, and says so', 'No saved combats in Alpha' in dm.inner_text('.encmodal') and dm.locator('[data-enc=scope]').count() == 1)
+    dm.click('[data-enc=scope]'); dm.wait_for_timeout(150)
+    check('Show all campaigns lists Beta’s combat', dm.locator('.encrow:has(b:text-is("Cave"))').count() == 1)
+    dm.keyboard.press('Escape'); dm.wait_for_timeout(150)
+    # a fresh fight with the party
+    camp_open(); dm.click('[data-camp=newfight]'); dm.wait_for_timeout(200)
+    check('with a fight on screen, starting a new one asks first', 'replace' in dm.inner_text('[data-camp=newfight]').lower() and len(st()['combatants']) == 3)
+    dm.click('[data-camp=newfight]'); dm.wait_for_timeout(300)
+    cs = st()
+    check('the new fight holds exactly the campaign’s players, not started', sorted(c['name'] for c in cs['combatants']) == ['Alric', 'Rowan', 'Zed'] and not cs['started'] and cs['round'] == 0, [c['name'] for c in cs['combatants']])
+    check('the campaign window closed', dm.locator('.campmodal').count() == 0)
+    undo(dm); dm.wait_for_timeout(250)
+    check('Undo brings the old fight back in one step', sorted(c['name'] for c in st()['combatants']) == ['Alric', 'Ogre', 'Rowan'], [c['name'] for c in st()['combatants']])
+    # an empty campaign can be removed; switching back to none shows everyone
+    camp_make('Gamma')
+    camp_open(); dm.click('.camprow:has(b:text-is("Gamma")) [data-camp=del]'); dm.wait_for_timeout(200)
+    check('an empty campaign can be removed', 'Gamma' not in st()['campaigns'] and st()['camp'] == '')
+    dm.keyboard.press('Escape'); dm.wait_for_timeout(150)
+    check('with no campaign selected the party shows everyone', sorted(party_names()) == ['Alric', 'Moss', 'Rowan', 'Zed'], party_names())
+    errs += dm._errs; ctx.close()
+    check('no page errors', not errs, errs)
+
+def t_resist_icons(b):
+    """Resistance icons on the DM card: setting, order, nonmagical badge, tooltips, text understood."""
+    errs = []
+    ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); dm = basic_table(ctx)
+    st = json.loads(dm.evaluate("localStorage.getItem('initiative-tracker-v1')"))
+    for c in st['combatants']:
+        if c['name'] == 'Ogre':
+            c['sheet'] = {'ab': {k: {'score': '10', 'save': ''} for k in ['str', 'dex', 'con', 'int', 'wis', 'cha']}, 'ac': '11', 'notes': '',
+                          'resist': 'Bludgeoning, Piercing, and Slashing from nonmagical attacks; Fire', 'immune': 'Poison, Charmed, Frightened', 'vuln': 'Radiant, Thunder'}
+    dm.evaluate("s=>localStorage.setItem('initiative-tracker-v1',s)", json.dumps(st)); dm.reload(); dm.wait_for_timeout(700)
+    check('icons are off until you turn them on', dm.locator('.resrow').count() == 0 and 'Resist:' in dm.inner_text('.row:has(.nm[value=Ogre]) [data-sum]'))
+    sopen(dm, cat='table'); check('Settings has a Resistances switch', dm.locator('.drawer [data-key=resIcons]').count() == 1)
+    dm.click('.drawer [data-key=resIcons]'); dm.wait_for_timeout(250); dm.click('#drawerClose'); dm.wait_for_timeout(350)
+    og = dm.locator('.row:has(.nm[value=Ogre])')
+    heads = og.locator('.rsec .rshead b').all_text_contents()
+    check('groups run Vulnerable, Resistant, Immune, each with its shield and name', heads == ['Vulnerable', 'Resistant', 'Immune'], heads)
+    check('the text line no longer repeats them', 'Resist' not in og.locator('[data-sum]').inner_text())
+    res = og.locator('.rsec').nth(1)
+    check('four resistant icons: bludgeoning, fire, piercing, slashing', res.locator('.rchip').count() == 4)
+    check('only the three physical types carry the nonmagical badge', res.locator('.rnm').count() == 3 and res.locator('.rchip[title="Resistant to fire"] .rnm').count() == 0)
+    check('the tooltip says where it applies', res.locator('.rchip[title="Resistant to piercing from nonmagical attacks"]').count() == 1)
+    check('every icon has a text label for screen readers', og.locator('.rchip:not([aria-label])').count() == 0)
+    check('conditions in the immune text get their own icon', og.locator('.rsec').nth(2).locator('.rextra[title*="Charmed"]').count() == 1)
+    check('vulnerable shows radiant and thunder', og.locator('.rsec').nth(0).locator('.rchip').count() == 2)
+    check('creatures with no stats show nothing', dm.locator('.row:has(.nm[value=Rowan]) .resrow').count() == 0)
+    errs += dm._errs; ctx.close()
+    check('no page errors', not errs, errs)
+
 SUITE = [t_turn_engine, t_conditions, t_hp_and_death, t_groups, t_reactions_ready_legendary, t_ac_and_display, t_health_display,
-         t_library_clone_undo_images, t_tv, t_privacy, t_skins_and_settings, t_phone, t_phone_stale_tab_and_offline_sheet, t_effects, t_sound, t_colour_blind, t_views_and_names, t_cloud, t_card_and_half, t_rolling, t_clone_dialog, t_aoe, t_studio, t_spark, t_palettes_and_shadows, t_frost_feywild, t_top_bar, t_monitor_layout, t_mobile_dm, t_desktop_unchanged, t_aoe_conditions, t_aoe_conditions_mobile, t_target_attack, t_confirm_end, t_controls_and_labels, t_turn_shading, t_compact_layout, t_neutral_distinct, t_target_list, t_target_layout, t_monster_library, t_library_mobile, t_side_and_screen, t_button_centering, t_builder, t_name_generator, t_builder_mobile, t_card_controls, t_names_setting, t_collapse_cards, t_regroup, t_monitor_sizes, t_open_monitor, t_manage_combat, t_polish_round2, t_menu_width_and_icon, t_monitor_screen, t_monitor_round3, t_skins_round3, t_player_screen, t_round5_dm, t_round5_mobile, t_round5_phone, t_menu_close_x, t_target_round6, t_encounters, t_qr_blur, t_round7, t_campaigns, t_round7_phone_logo, t_library_tabs, t_settings_window, t_rx_hidden_landscape, t_editor_access, t_cards_round8, t_library_round8, t_add_window, t_standard_npcs, t_round9, t_round10, t_round11, t_round12, t_spells, t_lr_not_spent_on_heal, t_round13, t_round13_phone, t_round13_canvas, t_contrast_all_skins, t_demo, t_beta_accounts, t_round14, t_round14_touch, t_custom_spells, t_target_spell_layout, t_spell_fixes, t_spell_descriptions]
+         t_library_clone_undo_images, t_tv, t_privacy, t_skins_and_settings, t_phone, t_phone_stale_tab_and_offline_sheet, t_effects, t_sound, t_colour_blind, t_views_and_names, t_cloud, t_card_and_half, t_rolling, t_clone_dialog, t_aoe, t_studio, t_spark, t_palettes_and_shadows, t_frost_feywild, t_top_bar, t_monitor_layout, t_mobile_dm, t_desktop_unchanged, t_aoe_conditions, t_aoe_conditions_mobile, t_target_attack, t_confirm_end, t_controls_and_labels, t_turn_shading, t_compact_layout, t_neutral_distinct, t_target_list, t_target_layout, t_monster_library, t_library_mobile, t_side_and_screen, t_button_centering, t_builder, t_name_generator, t_builder_mobile, t_card_controls, t_names_setting, t_collapse_cards, t_regroup, t_monitor_sizes, t_open_monitor, t_manage_combat, t_polish_round2, t_menu_width_and_icon, t_monitor_screen, t_monitor_round3, t_skins_round3, t_player_screen, t_round5_dm, t_round5_mobile, t_round5_phone, t_menu_close_x, t_target_round6, t_encounters, t_qr_blur, t_round7, t_campaigns, t_round7_phone_logo, t_library_tabs, t_settings_window, t_rx_hidden_landscape, t_editor_access, t_cards_round8, t_library_round8, t_add_window, t_standard_npcs, t_round9, t_round10, t_round11, t_round12, t_spells, t_lr_not_spent_on_heal, t_round13, t_round13_phone, t_round13_canvas, t_contrast_all_skins, t_demo, t_beta_accounts, t_round14, t_round14_touch, t_custom_spells, t_target_spell_layout, t_spell_fixes, t_spell_descriptions, t_phone_fixes_dec, t_quick_reference, t_campaign_switcher, t_resist_icons]
 if __name__ == '__main__':
     only = sys.argv[2:] if len(sys.argv) > 2 else None
     with sync_playwright() as p:

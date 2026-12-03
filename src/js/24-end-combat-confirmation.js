@@ -29,7 +29,7 @@ function encOpenNow(id){
   });
   ui.menu=null; ui.cond=null; ui.ready=null; ui.cardOpen={}; ui.enc=null; renderEnc();
 }
-function openEnc(mode){ui.enc={mode:mode,name:state.encName||encDefaultName(),camp:state.encCamp||'',replace:false}; renderEnc(); var i=document.querySelector('[data-encname]'); if(i){i.focus(); i.select();}}
+function openEnc(mode){ui.enc={mode:mode,name:state.encName||encDefaultName(),camp:state.encCamp||state.camp||'',replace:false}; renderEnc(); var i=document.querySelector('[data-encname]'); if(i){i.focus(); i.select();}}
 function encSummary(e){
   var pcs=0, npcs=0; e.combatants.forEach(function(c){if(c.kind==='pc')pcs++; else npcs+=isGroup(c)?c.members.length:1;});
   return pcs+(pcs===1?' player':' players')+' \u00b7 '+npcs+(npcs===1?' creature':' creatures')+(e.started?' \u00b7 round '+e.round:'')+' \u00b7 '+new Date(e.at).toLocaleDateString();
@@ -38,6 +38,7 @@ function encRowHTML(e){return '<li class="encrow"><div class="enctxt"><b>'+esc(e
 function renderEnc(){
   var el=document.getElementById('encwrap'); if(!el)return;
   var E=ui.enc; if(!E){if(el.innerHTML)el.innerHTML='';return;}
+  if(E.mode==='camp'){el.innerHTML=campHTML(); return;}
   if(E.mode==='save'){
     var nm=(E.name||'').trim();
     el.innerHTML='<div class="scrim open" data-enc="close"></div><div class="qrmodal confmodal encmodal" role="dialog" aria-modal="true" aria-label="Save encounter"><div class="dhead"><h2>'+(state.encName?'Save encounter as':'Save encounter')+'</h2></div><div class="qrbody">'+
@@ -46,21 +47,23 @@ function renderEnc(){
       (E.replace?'<p class="ph-warn" role="alert">There is already an encounter called \u201c'+esc(nm)+'\u201d'+((E.camp||'').trim()?' in '+esc(E.camp.trim()):'')+'. Replace it?</p>':'<p class="help">Saves everyone in the fight with their health, conditions and turn. A campaign keeps related encounters together when you open them.</p>')+
       '<div class="cloudbtns"><button type="submit" class="btn primary">'+(E.replace?'Replace':'Save')+'</button><button type="button" class="btn ghost" data-enc="close">Cancel</button></div></form></div></div>';
   } else {
-    var list=state.encounters.slice().sort(function(a,b){return b.at-a.at;}), groups={}, keys=[];
+    var all=!!E.all||!state.camp, mine=all?state.encounters:campEncs(state.camp);
+    var list=mine.slice().sort(function(a,b){return b.at-a.at;}), groups={}, keys=[];
     list.forEach(function(e){var c=(e.campaign||'').trim(), k=c.toLowerCase(); if(!groups[k]){groups[k]={name:c,items:[]};keys.push(k);} groups[k].items.push(e);});
     keys.sort(function(a,b){if(!a)return 1; if(!b)return -1; return groups[a].name.localeCompare(groups[b].name);});
     var body;
-    if(!list.length)body='<p class="help">Nothing saved yet. Use Save in Manage encounter to keep a fight.</p>';
-    else if(keys.length===1&&!keys[0])body='<ul class="enclist">'+list.map(encRowHTML).join('')+'</ul>';
+    if(!list.length)body='<p class="help">'+(state.encounters.length?'No saved combats in '+esc(state.camp)+'.':'Nothing saved yet. Use Save in Manage encounter to keep a fight.')+'</p>';
+    else if(keys.length===1&&(!keys[0]||!all))body='<ul class="enclist">'+list.map(encRowHTML).join('')+'</ul>';
     else body=keys.map(function(k){var g=groups[k]; return '<details class="encgrp" open><summary><b>'+esc(g.name||'No campaign')+'</b><small>'+g.items.length+'</small></summary><ul class="enclist">'+g.items.map(encRowHTML).join('')+'</ul></details>';}).join('');
     el.innerHTML='<div class="scrim open" data-enc="close"></div><div class="qrmodal encmodal" role="dialog" aria-modal="true" aria-label="Open encounter"><div class="dhead"><h2>Open encounter</h2><button type="button" class="btn small" data-enc="close">Close</button></div><div class="qrbody">'+
-      (state.combatants.length?'<p class="help">Opening replaces the current fight. Undo brings it back.</p>':'')+body+'</div></div>';
+      (state.combatants.length?'<p class="help">Opening replaces the current fight. Undo brings it back.</p>':'')+(state.camp?'<div class="encscope"><span>'+(all?'All campaigns':esc(state.camp))+'</span><button type="button" class="btn small ghost" data-enc="scope">'+(all?'Only this campaign':'Show all campaigns')+'</button></div>':'')+body+'</div></div>';
   }
 }
 document.addEventListener('click',function(e){
   if(shellMode!=='dm')return; var t=e.target.closest&&e.target.closest('[data-enc]'); if(!t)return;
   var a=t.dataset.enc;
   if(a==='close'){ui.enc=null; renderEnc();}
+  else if(a==='scope'){ui.enc.all=!ui.enc.all; renderEnc();}
   else if(a==='open'){encOpenNow(t.dataset.id);}
   else if(a==='del'){var ev=state.encounters.find(function(x){return x.id===t.dataset.id;}); if(ev){mutate(function(){state.encounters=state.encounters.filter(function(x){return x.id!==ev.id;}); if(state.encName===ev.name&&(state.encCamp||'')===(ev.campaign||''))state.encName=null; notes.push('Deleted encounter \u201c'+ev.name+'\u201d');}); renderEnc();}}
 });

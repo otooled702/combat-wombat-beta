@@ -70,7 +70,7 @@ function mmSort(arr){
 /* What a creature becomes in the app: a sheet, plus legendary tracking where it applies. */
 function mmSheet(m){
   var sh=blankSheet(); sh.ac=String(m.a); sh.speed=m.s; sh.initBonus=String(m.ib||0);
-  ABK.forEach(function(k,i){sh.ab[k].score=String(m.ab[i]); if(m.sv&&m.sv[k]!=null)sh.ab[k].save=String(m.sv[k]);});
+  ABK.forEach(function(k,i){sh.ab[k].score=String(m.ab[i]); sh.ab[k].save=String(m.sv&&m.sv[k]!=null?m.sv[k]:Math.floor((m.ab[i]-10)/2));});   /* the data lists only proficient saves; the others are the ability modifier */
   sh.resist=m.r||''; sh.immune=m.i||''; sh.vuln=m.v||'';
   var A=[], N=[];
   m.ac_.forEach(function(a){

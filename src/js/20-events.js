@@ -72,7 +72,7 @@ document.addEventListener('keydown',function(e){
 function askConfirm(what){ui.confirm=what; renderConfirm(); focusEl('[data-conf="no"]');}
 
 function refreshSummary(kind,obj){
-  if(kind==='c'){var el=document.querySelector('[data-id="'+obj.id+'"] [data-sum]'); if(el)el.textContent=sheetSummary(obj.sheet);}
+  if(kind==='c'){var el=document.querySelector('[data-id="'+obj.id+'"] [data-sum]'); if(el)el.textContent=sheetSummary(obj.sheet,true);}
   if(kind==='l'){var r=document.querySelector('[data-lid="'+obj.id+'"]'); if(r){var s=r.querySelector('[data-lsum]'); if(s)s.textContent=libSummary(obj); var b=r.querySelector('.pname b'); if(b)b.textContent=obj.name;}}
 }
 
@@ -125,6 +125,8 @@ document.addEventListener('click',function(e){
       {var ps0=t.dataset.preset, LB=ui.lib; if(ps0==='npc'){libSetTab(LB,'book');LB.src='';LB.type='Humanoid';LB.disp='enemy';} else if(ps0==='monster'){libSetTab(LB,'book');LB.src='';LB.type='';LB.disp='enemy';} else if(ps0==='custom'){libSetTab(LB,'book');LB.type='';LB.src='';LB.form={mode:'new',draft:{name:'',type:'',cr:'',ac:'',hp:'',speed:'',dex:'',fav:true}};} else if(ps0==='book'){libSetTab(LB,'book');}} ui.lib.open=true; renderLib(); focusEl('[data-mmsearch]'); break;
     case 'encSave':if(!state.combatants.length)break; if(state.encName)encSaveNow(state.encName,state.encCamp); else openEnc('save'); break;
     case 'encSaveAs':if(!state.combatants.length)break; openEnc('save'); break;
+    case 'qrefOpen':qrefOpen(); break;
+    case 'campOpen':campOpen(); break;
     case 'encOpen':openEnc('open'); break;
     case 'addOpen':closeNav(); addGo(t.dataset.type,'manual'); break;
     case 'monPreview':state.settings.monPreview=!state.settings.monPreview; persist(); render(); break;
@@ -199,11 +201,11 @@ document.addEventListener('click',function(e){
       if(v==null){var inp=pEl.querySelector('[data-pi]'); if(inp)inp.focus(); toast('Enter an initiative first');break;}
       delete ui.rosterInit[pid]; mutate(function(){addPartyToFight(p,v);});break;}
     case 'partyAddAll':{
-      var ready=state.party.filter(function(p){return num(ui.rosterInit[p.id])!=null&&!state.combatants.some(function(c){return c.partyId===p.id;});});
+      var ready=partyView().filter(function(p){return num(ui.rosterInit[p.id])!=null&&!state.combatants.some(function(c){return c.partyId===p.id;});});
       if(!ready.length){toast('Type an initiative next to each character first');break;}
       mutate(function(){ready.forEach(function(p){addPartyToFight(p,num(ui.rosterInit[p.id]));delete ui.rosterInit[p.id];});});break;}
     case 'partyHeal':mutate(function(){
-      state.party.forEach(function(p){if(p.maxHp!=null)p.hp=p.maxHp;});
+      partyView().forEach(function(p){if(p.maxHp!=null)p.hp=p.maxHp;});
       state.combatants.forEach(function(x){if(x.kind==='pc'&&x.maxHp!=null)x.hp=x.maxHp;});});break;
     case 'partyEdit':ui.editParty=pid;renderParty();break;
     case 'partyRelease':{var ck=state.claims[pid]; if(ck){released[ck]=pid; delete state.claims[pid]; persist(); render();} break;}
@@ -216,6 +218,7 @@ document.addEventListener('click',function(e){
       mutate(function(){
         var p=partyById(pid);
         if(f.ac!=null||f.speed!=null){var psh=ensureSheet(p); psh.ac=String(f.ac||'').trim(); psh.speed=String(f.speed||'').trim(); syncSheet('p',p);}
+        if(f.camp!=null)p.camp=f.camp;
         p.name=name;p.player=(f.player||'').trim();p.maxHp=mh;p.hp=ch!=null?ch:(mh!=null&&p.hp==null?mh:p.hp);
         if(p.maxHp!=null&&p.hp!=null&&p.hp>p.maxHp)p.hp=p.maxHp;
         state.combatants.forEach(function(x){if(x.partyId===pid){x.name=p.name;x.player=p.player;x.maxHp=p.maxHp;x.hp=p.hp;}});
@@ -397,7 +400,7 @@ document.addEventListener('submit',function(e){
     var name=String(d.get('name')||'').trim(); if(!name)return;
     var mh=num(d.get('maxHp')), pac=String(d.get('ac')||'').trim(), psp=String(d.get('speed')||'').trim();
     mutate(function(){
-      var np={id:uid(),name:name,player:String(d.get('player')||'').trim(),maxHp:mh,hp:mh};
+      var np={id:uid(),name:name,player:String(d.get('player')||'').trim(),maxHp:mh,hp:mh,camp:state.camp||''};
       if(pac||psp){np.sheet=blankSheet(); np.sheet.ac=pac; np.sheet.speed=psp;}
       state.party.push(np);
     });
@@ -445,6 +448,7 @@ var ESC_LAYERS=[
   [function(){return ui.resOpen&&document.querySelector('.rpanel2');},function(){ui.resOpen=null;render();}],
   [function(){return ui.editParty;},function(){ui.editParty=null; if(ui.sheet&&ui.sheet.kind==='p')ui.sheet=null; renderParty();}],
   [function(){return ui.add;},function(){ui.add=null;ui.addCtx=null;if(ui.lib)ui.lib.form=null;renderAdd();}],
+  [function(){return ui.qref;},qrefClose],
   [function(){return ui.lib&&ui.lib.open;},function(){if(ui.lib.fopen)ui.lib.fopen=false; else{ui.lib.open=false;ui.addCtx=null;} renderLib();}],
   [function(){return ui.confirm;},function(){ui.confirm=null;renderConfirm();}],
   [function(){return ui.aoeOpen;},function(){ui.aoeOpen=false;renderAoe();}],

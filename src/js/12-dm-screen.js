@@ -23,8 +23,10 @@ function buildNavHTML(){
     nGroup('manage',ICONS.manage,'Manage encounter',manage)+
     '<div class="nsep" role="separator"></div>'+
     nGroup('add',ICONS.plus,'Add new',add)+
+    '<button type="button" class="nitem" data-act="campOpen" title="Switch campaign: saved party and saved combats">'+ICONS.camp+'<span class="nl">Campaign<small class="ncampname" id="navCamp"></small></span></button>'+
     nGroup('party',ICONS.users,'Party','<section id="party"></section>','<span class="nbadge" id="navPartyBadge" hidden></span>')+
     '<button type="button" class="nitem" data-act="libOpen" data-preset="book" title="Library: every creature, your favourites and your NPCs">'+ICONS.book+'<span class="nl">Library</span></button>'+
+    '<button type="button" class="nitem" data-act="qrefOpen" title="Quick Reference: look up spells, conditions and rules">'+ICONS.qref+'<span class="nl">Quick Reference</span></button>'+
     '<div class="nsep mob" role="separator"></div><div class="nbottom">'+
     '<button type="button" class="nitem" data-act="qrOpen" title="QR codes for players and the monitor">'+ICONS.qr+'<span class="nl">QR codes</span></button>'+
     '<button type="button" class="nitem" data-act="settingsOpen" aria-haspopup="dialog" title="Settings">'+ICONS.gear+'<span class="nl">Settings</span></button>'+(BETA?'<div class="betaacct" id="betaacct"></div>':'')+'</div>';
@@ -38,7 +40,7 @@ function buildDMShell(){
   '</div>'+
   '<div class="mnavscrim" id="mnavscrim" data-act="navMobileClose" hidden></div>'+
   '<div class="dock" id="dock" role="toolbar" aria-label="Turn controls"></div>'+
-  '<div id="qrwrap"></div><div id="cloudwrap"></div><div id="clonewrap"></div><div id="aoepanel"></div><div id="confirmwrap"></div><div id="encwrap"></div><div id="libwrap"></div><div id="addwrap"></div><div id="pedwrap"></div><div id="buildwrap"></div>'+
+  '<div id="qrwrap"></div><div id="cloudwrap"></div><div id="clonewrap"></div><div id="aoepanel"></div><div id="confirmwrap"></div><div id="encwrap"></div><div id="qrefwrap"></div><div id="libwrap"></div><div id="addwrap"></div><div id="pedwrap"></div><div id="buildwrap"></div>'+
   '<div class="scrim" id="scrim" data-act="settingsClose"></div>'+
   '<aside class="drawer" id="drawer" role="dialog" aria-label="Settings"></aside>';
 }
@@ -76,6 +78,7 @@ function renderNav(){
   var eb=n.querySelector('[data-act=endCombat]'); if(eb)eb.disabled=!state.started;
   var cb=n.querySelector('[data-act=clearAll]'); if(cb)cb.disabled=!state.combatants.length;
   var es=document.getElementById('navEncSave'), esa=document.getElementById('navEncSaveAs'); if(es)es.disabled=!state.combatants.length; if(esa)esa.disabled=!state.combatants.length;
+  var nc=document.getElementById('navCamp'); if(nc)nc.textContent=state.camp||'';
   var en=document.getElementById('navEncName'); if(en)en.textContent=state.encName?'Encounter: '+(state.encCamp?state.encCamp+' \u203a ':'')+state.encName:'';
   n.classList.toggle('wide',ui.navOpen==='party');
   var pb=document.getElementById('navPartyBadge'), pc=Link.phoneCount();
@@ -137,6 +140,7 @@ function renderDrawer(){
       row('Images','Creature art at the bottom of each card',sw('swset',s.imgShow!=='off','imgShow'))+
       row('Timer','On the current card',sw('swtimer',t.showPlayers,'showPlayers'))+
       row('Armor class','The first option lets you flip each creature on its own',segHTML('set','acShow',s.acShow,[['default','Players + chosen'],['all','Everyone'],['none','Nobody']]),true)+
+      row('Resistances','Icons for resistances, immunities and vulnerabilities. Hover one for the details',sw('swset',s.resIcons===true,'resIcons'))+
       row('Reactions','',segHTML('set','rxShow',s.rxShow,[['pc','Players'],['all','Everyone'],['none','Hidden']])))+
     group('Health shown',row('Player health','',hpTiles('pcHp',s.pcHp,'Player health'),true)+row('Enemy health','Each enemy also has its own Word / Bar / Numbers control',hpTiles('npcHp',s.npcHp,'Enemy health'),true))+
     group('Layout',row('Card layout','Scrolling keeps the current turn first. Static keeps turn order.',setTile('cardMode',s.cardMode,[['scroll','Scrolling','<span class="tp-lay"><i class="on"></i><i></i><i></i><i></i></span>'],['static','Static','<span class="tp-lay"><i></i><i class="on"></i><i></i><i></i></span>']],'Card layout'),true)+
@@ -180,6 +184,8 @@ function logoLockup(){return '<div class="bmlock">'+logoSVG('')+'<span class="bm
 var ICONS={};
 (function(){
   function ic(p,w){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.9)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
+  ICONS.qref=ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8.5 11h5M11 8.5v5" opacity=".0"/><path d="M8.5 9.5h5M8.5 12.5h3"/>');
+  ICONS.camp=ic('<path d="M3 20L12 4l9 16z"/><path d="M12 4v16M9 20l3-6 3 6"/>');
   ICONS.book=ic('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>');
   ICONS.build=ic('<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>');
   ICONS.full=ic('<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>');
@@ -327,7 +333,7 @@ function sheetPanel(kind,obj){
     '<div class="srow"><label>Armor class<input type="text" data-sf="ac" value="'+esc(s.ac)+'"></label><label>Speed<input type="text" data-sf="speed" value="'+esc(s.speed)+'" placeholder="Example: 30 ft., fly 60 ft."></label></div>'+
     '<div class="abil">'+ABIL.map(function(a){var x=s.ab[a[0]];
       return '<div><b>'+a[1]+'</b><input type="number" data-sab="'+a[0]+'.score" value="'+esc(x.score)+'" aria-label="'+a[1]+' score"><span class="mod" data-mod="'+a[0]+'">'+modText(x.score)+'</span>'+
-        '<input type="text" data-sab="'+a[0]+'.save" value="'+esc(x.save)+'" placeholder="Save" aria-label="'+a[1]+' saving throw bonus"></div>';}).join('')+'</div>'+
+        '<input type="text" data-sab="'+a[0]+'.save" value="'+esc(x.save)+'" placeholder="'+(x.score!==''&&x.score!=null&&!isNaN(parseInt(x.score,10))?sgn(abMod(x.score)):'Save')+'" aria-label="'+a[1]+' saving throw bonus"></div>';}).join('')+'</div>'+
     '<div class="srow3">'+resField(obj,s,'resist')+resField(obj,s,'immune')+resField(obj,s,'vuln')+'</div>'+resPanel(obj,s)+
     '<div class="sdual">'+fmtBox(obj,s,'attacks','Attack options','Example: Scimitar: +4, 1d6+2 slashing')+fmtBox(obj,s,'notes','Features','Traits, tactics, loot, secrets\u2026')+'</div>'+
     imgRow+
@@ -402,18 +408,20 @@ function renderPartyEdit(){
   el.innerHTML='<div class="scrim open" data-act="partyCancel"></div><div class="qrmodal addmodal pedmodal" role="dialog" aria-modal="true" aria-label="Edit player"><div class="dhead"><h2>Edit '+esc(p.name)+'</h2><button type="button" class="btn small" data-act="partyCancel">Close</button></div><div class="qrbody addbody">'+
     '<div class="pedit pedgrid" data-pid="'+p.id+'">'+f('name','Character name','text',p.name)+f('player','Player name','text',p.player||'')+f('maxHp','Max HP','number',p.maxHp==null?'':p.maxHp,' min="1"')+f('hp','Current HP','number',p.hp==null?'':p.hp,' min="0"')+
     f('ac','Armor class','text',(p.sheet&&p.sheet.ac)||'',' inputmode="numeric"')+f('speed','Speed','text',(p.sheet&&p.sheet.speed)||'')+
+    (campNames().length?'<label class="pfld"><span>Campaign</span><select data-pf="camp"><option value=""'+(p.camp?'':' selected')+'>No campaign</option>'+campNames().map(function(c){return '<option value="'+esc(c)+'"'+(campIs(c,p.camp)?' selected':'')+'>'+esc(c)+'</option>';}).join('')+'</select></label>':'')+
     '<div class="full"><button type="button" class="btn small primary" data-act="partySave">Save</button><button type="button" class="btn small" data-act="partyCancel">Cancel</button><button type="button" class="btn small ghost" data-act="sheetToggle">Stats &amp; notes</button>'+(state.claims&&state.claims[p.id]?'<button type="button" class="btn small ghost" data-act="partyRelease">Release phone</button>':'')+'<button type="button" class="btn small ghost danger" data-act="partyDel">Remove player</button></div></div>'+
     (sheetOpen('p',p.id)?sheetPanel('p',p):'')+'</div></div>';
 }
 /* inMenu: the Party list in the left menu, which also offers "+ Add new" (at the end, and in the empty state) */
 function partyListHTML(inMenu){
   var live=Link.liveKeys(), html='', addNew=inMenu?'<div class="ph padd"><button type="button" class="btn small" data-act="addOpen" data-type="player" title="Add a player to the party">+ Add new</button></div>':'';
-  if(!state.party.length){
+  var pv=partyView();
+  if(!pv.length){
     html+='<p class="help">'+(inMenu?'No players yet. Add one and they\u2019ll be here every session.':'No players yet. Use Add new \u2192 Player and they\u2019ll be here every session.')+'</p>'+addNew;
   } else {
-    var allIn=state.party.every(function(p){return state.combatants.some(function(c){return c.partyId===p.id;});});
+    var allIn=pv.every(function(p){return state.combatants.some(function(c){return c.partyId===p.id;});});
     html+='<div class="ph"><button class="btn small" data-act="partyAddAll"'+(allIn?' disabled title="Everyone is already in combat"':'')+'>Add all with initiative</button><button class="btn small ghost pheal" data-act="partyHeal" title="Restore every player to full hit points"><span class="phicon" aria-hidden="true">'+ICONS.heart+'</span>Restore health</button></div>';
-    html+=state.party.map(function(p){
+    html+=pv.map(function(p){
       var inFight=state.combatants.some(function(c){return c.partyId===p.id;});
       var bits=[]; if(state.settings.trackPC&&p.maxHp!=null)bits.push((p.hp!=null?p.hp:p.maxHp)+'/'+p.maxHp+' HP'); if(p.sheet&&p.sheet.ac)bits.push('AC '+p.sheet.ac);
       var cl=state.claims&&state.claims[p.id], on=!!cl&&live.indexOf(cl)>=0;
@@ -675,7 +683,7 @@ function rowHTML(c,i,L,np){
   return '<article class="row '+sideClass(c)+(grp?' group':'')+(now?' now':'')+(nxt?' nextpc':'')+(isDown(c)?' down':'')+(c.hidden?' ishidden':'')+(ui.menu===c.id?' menuopen':'')+(isCollapsed(c)?' collapsed':'')+'" data-id="'+c.id+'">'+
     '<div class="r-init'+(hasTie?' hastie':'')+'">'+(hasTie?tUp:'')+'<input type="number" step="any" value="'+c.init+'" data-f="init" aria-label="Initiative for '+esc(c.name)+'">'+(hasTie?tDn:'')+'</div>'+
     '<div class="who"><input type="text" class="nm" value="'+esc(c.name)+'" data-f="name" aria-label="Name" readonly><div class="sub">'+sub+badges+'</div>'+gmini+
-      '<div class="sum" data-sum>'+esc(sheetSummary(c.sheet))+'</div>'+
+      '<div class="sum" data-sum>'+esc(sheetSummary(c.sheet,true))+'</div>'+resiHTML(c)+
       '</div>'+
     hp+
     '<div class="conds">'+endedChips+chips+'<button class="btn small cond" data-act="condOpen">Add condition</button>'+(grp||c.death?'':rxHTML(c))+(c.kind==='npc'?'<span class="savewrap"><button type="button" class="btn small saveopen" data-act="saveOpen" aria-haspopup="menu" aria-expanded="'+(ui.menu===c.id&&ui.menuKind==='save')+'" title="Roll a saving throw">Saving throw</button>'+(ui.menu===c.id&&ui.menuKind==='save'?savePop(c,grp):'')+'</span>':'')+descs+'</div>'+

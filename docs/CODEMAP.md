@@ -25,7 +25,7 @@ Functions: (none at top level)
 Constants: `LIB_OK`, `LIST_FIELDS`
 Functions: `fresh`, `normalise`, `load`, `pruneImages`, `snap`, `readImage`, `persist`, `viewHash`, `currentView`, `isPlayerWindow`, `setView`, `byId`, `cmp`
 
-### 05-stat-sheets-and-images.js  (57 lines, 1 KB)
+### 05-stat-sheets-and-images.js  (58 lines, 2 KB)
 *5. Stat sheets and images*
 Functions: `blankSheet`, `ensureSheet`, `hasSheet`, `sheetSummary`, `modText`, `sheetTarget`, `syncSheet`, `autoSheet`, `imgSrc`
 
@@ -53,10 +53,15 @@ Functions: `turnIdx`, `after`, `startTurnEffects`, `endTurnEffects`, `beginTurn`
 *11. UI building blocks*
 Functions: `swHTML`, `segHTML`, `pips`, `failPips`
 
-### 12-dm-screen.js  (704 lines, 80 KB)
+### 12-dm-screen.js  (712 lines, 82 KB)
 *12. DM screen*
 Constants: `SET_CATS`, `LOGO_PATHS`, `LOGO_VB`, `WORDMARK_PATHS`, `ICONS`, `RES_TYPES`, `RES_LABEL`
 Functions: `nGroup`, `buildNavHTML`, `buildDMShell`, `narrowNav`, `closeNav`, `navTimerHTML`, `renderNav`, `setTile`, `setPreviewHTML`, `renderDrawer`, `wordmarkSVG`, `logoSVG`, `canFullScreen`, `logoLockup`, `pushMonitor`, `nowIntoView`, `openMonitor`, `placeMonitor`, `renderTimerPop`, `renderMonMini`, `renderTop`, `sheetPanel`, `resParse`, `resCompose`, `resField`, `resPanel`, `fmtText`, `fmtBox`, `sheetOpen`, `renderParty`, `renderPartyEdit`, `partyListHTML`, `libSummary`, `libRowsHTML`, `renderLibrary`, `condPanel`, `legPop`, `legHTML`, `deathHTML`, `acHTML`, `acPop`, `acShowRow`, `rxHTML`, `readyPanel`, `memberHTML`, `dispSeg`, `rowMenu`, `savePop`, `regroupPop`, `mergeCards`, `closeMenu`, `keepScroll`, `openPop`, `isCollapsed`, `rowHTML`, `renderList`
+
+### 12b-resist-icons.js  (61 lines, 6 KB)
+*12b. Resistance icons on the DM card*
+Constants: `RESI_SVG`, `RESI_COL`, `RESI_SHIELD`, `RESI_NM`, `RESI_GROUPS`, `RESI_PHYS`, `RESI_NM_RE`, `RESI_FILLER`
+Functions: `resiIcon`, `resiParse`, `resiChip`, `resiExtra`, `resiHTML`
 
 ### 13-combat-monitor.js  (128 lines, 10 KB)
 *13. Combat Monitor*
@@ -86,7 +91,7 @@ Functions: `pageLink`, `qrSvg`, `renderQr`
 *19. Player screen*
 Functions: `phoneModeNow`, `phOffline`, `phSetMy`, `phMyAsSt`, `phLocalMap`, `phMine`, `phHit`, `phRelease`, `phCheckClaim`, `phMakeSound`, `phUnlock`, `phBeep`, `phFlashTitle`, `phAlert`, `phCheckAlerts`, `phWake`, `phOnSnap`, `phOp`, `phHpHTML`, `phChips`, `phShield`, `phRow`, `phMeHTML`, `phAcSheet`, `phMeCard`, `phTick`, `phLandscape`, `phMonCard`, `phPopupHTML`, `renderPhoneMonitor`, `phSheetFields`, `phLocalCard`, `phStatsHTML`, `phPicker`, `phMenu`, `phFocusSel`, `renderPhone`
 
-### 20-events.js  (531 lines, 38 KB)
+### 20-events.js  (535 lines, 38 KB)
 *20. Events*
 Constants: `ESC_LAYERS`
 Functions: `askConfirm`, `refreshSummary`, `closeTopLayer`, `nmTextW`, `syncFromStorage`
@@ -95,7 +100,7 @@ Functions: `askConfirm`, `refreshSummary`, `closeTopLayer`, `nmTextW`, `syncFrom
 *21. Self-test*
 Functions: `runSelfTests`
 
-### 22-monster-library.js  (525 lines, 51 KB)
+### 22-monster-library.js  (525 lines, 52 KB)
 *22. Monster library*
 Constants: `ADD_TYPES`, `STD_NPCS`, `LIB_OPT_DEFAULT`, `SIZES`
 Functions: `crText`, `mmSrdByName`, `libLegacyMeta`, `libMigrate`, `mmData`, `mmIsLegendary`, `libNew`, `mmMod`, `mmFiltered`, `mmSort`, `mmSheet`, `mmLeg`, `mmAdd`, `mmDetailHTML`, `addFormsHTML`, `blankDraft`, `addStripHTML`, `renderAdd`, `addGo`, `libSetTab`, `stdIsSaved`, `stdBase`, `stdAdd`, `stdRowHTML`, `renderStdNpcs`, `parseCR`, `mmKey`, `isStarred`, `mmTypes`, `hbAsMm`, `mmAll`, `mmByKey`, `mmStarCount`, `updateLibCounts`, `hbAdd`, `hbDetailHTML`, `folderMenuHTML`, `mmRowHTML`, `folderNameOf`, `mmListHTML`, `mmRenderList`, `mmTabsHTML`, `mmFormHTML`, `renderLibForm`, `mmInitHTML`, `renderLibInit`, `renderFolderBar`, `filterSummary`, `renderLib`, `libAddNow`, `folderCreate`
@@ -105,15 +110,19 @@ Functions: `crText`, `mmSrdByName`, `libLegacyMeta`, `libMigrate`, `mmData`, `mm
 Constants: `STD_ASI`, `CLASSES`, `ARMORS`, `SPECIES`
 Functions: `bdPick`, `genName`, `bdNew`, `bdMod`, `bdSgn`, `bdResult`, `bdPreviewHTML`, `bdRenderPreview`, `renderBuild`, `bdAddNpc`, `bdAdd`
 
-### 24-end-combat-confirmation.js  (104 lines, 9 KB)
+### 24-end-combat-confirmation.js  (107 lines, 10 KB)
 *24. End-combat confirmation*
 Functions: `doEndCombat`, `encKey`, `encCampaigns`, `encDefaultName`, `encSaveNow`, `encOpenNow`, `openEnc`, `encSummary`, `encRowHTML`, `renderEnc`, `doClear`, `renderConfirm`
+
+### 24b-campaigns.js  (94 lines, 7 KB)
+*24b. Campaigns*
+Functions: `campKey`, `campNames`, `campIs`, `partyView`, `campEncs`, `campParty`, `campLabel`, `campSwitch`, `campCreate`, `campNewFight`, `campRowHTML`, `campHTML`, `campOpen`
 
 ### 25-clone-dialog.js  (77 lines, 5 KB)
 *25. Clone dialog*
 Functions: `clSetMode`, `renderClone`, `doClone`
 
-### 26-target.js  (589 lines, 44 KB)
+### 26-target.js  (593 lines, 44 KB)
 *26. Target*
 Constants: `AOE_KINDS`, `DMG_TYPES`, `SPELLS`, `SPELL_BY`, `SP_TAG`, `SP_CLASS`, `SP_CLASS_AB`, `SP_SCHOOL`
 Functions: `dmgTypeLabel`, `spellsAll`, `spellGet`, `spTags`, `spTagChips`, `spHasTag`, `spLv`, `spCastTime`, `spEffect`, `spMeta`, `rollDice`, `spParts`, `spCount`, `spCastInfo`, `spDurRounds`, `spellSyncCast`, `spellConfigure`, `spellInput`, `spIsHeal`, `spRaiseMax`, `spHealFull`, `spHealFixed`, `spHealDice`, `spHealText`, `spellRollHeal`, `spellSelect`, `spellRoll`, `spellPickList`, `spellPaneHTML`, `spellAfter`, `aoeNew`, `aoeTargets`, `aoeUsable`, `aoeRole`, `aoeAmt`, `aoeCondName`, `aoeCondText`, `aoeSaveable`, `aoeAttTotal`, `aoeHit`, `aoeHitChip`, `aoeTypeMult`, `aoeAttDamage`, `aoePrev`, `aoePassEff`, `aoeSetRes`, `aoeSelCount`, `aoeReadyCount`, `aoeApplyLabel`, `aoeRefresh`, `aoeRowHTML`, `aoeNameCmp`, `aoeListHTML`, `renderAoe`, `aoeApply`, `aoeReset`, `aoeApplyCond`, `aoeApplyAtt`, `aoeConvertSel`
@@ -122,6 +131,11 @@ Functions: `dmgTypeLabel`, `spellsAll`, `spellGet`, `spTags`, `spTagChips`, `spH
 *26b. Spell library*
 Constants: `SPL_TAGS`, `SPL_TIMES`, `SPL_DICE`
 Functions: `splEsc`, `spMdInline`, `spMd`, `spInfoHTML`, `spDescHTML`, `splFiltered`, `renderSpellsTab`, `splPer`, `splDraft`, `splFormHTML`, `splUp`, `splBuild`
+
+### 26c-quick-reference.js  (119 lines, 12 KB)
+*26c. Quick Reference*
+Constants: `QREF_RULES`, `QREF_TABS`, `QREF_INDEX`, `QREF_KIND`
+Functions: `qrefIndex`, `qrefResults`, `qrefListHTML`, `renderQref`, `qrefOpen`, `qrefClose`
 
 ### 27-cloud-save.js  (127 lines, 6 KB)
 *27. Cloud save*
@@ -153,10 +167,12 @@ Functions: (none at top level)
 - `09-skin-frost.css`: 27 lines, 3 KB. Frost: icy, snowy, light. Frosted-glass cards on a pale blue sky with drifting snow
 - `10-skin-feywild.css`: 53 lines, 4 KB. Feywild: wildly coloured. Violet night, neon pink, cyan and lime, everything glowing
 - `11-left-menu-and-combat-bar.css`: 684 lines, 48 KB. Left menu + combat bar
+- `12-quick-reference.css`: 48 lines, 3 KB. Quick Reference window (26c-quick-reference.js)
+- `12b-resist-icons.css`: 13 lines, 1 KB. Resistance icons on the DM card (12b-resist-icons.js)
 - `13-skin-frost-ice.css`: 16 lines, 18 KB. 
 - `14-contrast.css`: 42 lines, 2 KB. 
 - `15-demo.css`: 105 lines, 8 KB. Beta build only: test-account sign-in and the account row (27c-beta-accounts.js)
-- `16-mobile.css`: 73 lines, 3 KB. short screens (a phone on its side): the bar scrolls away instead of covering the cards
+- `16-mobile.css`: 78 lines, 3 KB. short screens (a phone on its side): the bar scrolls away instead of covering the cards
 
 ## Data (`src/data/`)
 

@@ -143,7 +143,7 @@ function bdAddNpc(toFight){
 }
 function bdAdd(toFight){
   var B=ui.build, r=bdResult(), name=(B.name||'').trim()||genName(B.species);
-  var np={id:uid(),name:name,player:(B.player||'').trim(),maxHp:r.hp,hp:r.hp,sheet:r.sheet};
+  var np={id:uid(),name:name,player:(B.player||'').trim(),maxHp:r.hp,hp:r.hp,sheet:r.sheet,camp:state.camp||''};
   var init=null; if(toFight){init=num(B.init); if(init==null)init=rollInit(r.sheet).t;}
   B.open=false; renderBuild();
   mutate(function(){

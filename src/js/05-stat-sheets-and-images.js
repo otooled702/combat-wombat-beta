@@ -23,9 +23,10 @@ function hasSheet(s){
   return ABIL.some(function(a){var x=s.ab&&s.ab[a[0]];return x&&(x.score||x.save);});
 }
 
-function sheetSummary(s){
+function sheetSummary(s,card){
   if(!s)return ''; var p=[];
   if(s.speed)p.push(s.speed);
+  if(card&&state.settings.resIcons===true)return p.join(' \u00b7 ');   /* the icons show these on the card */
   if(s.resist)p.push('Resist: '+s.resist); if(s.immune)p.push('Immune: '+s.immune); if(s.vuln)p.push('Vuln: '+s.vuln);
   return p.join(' \u00b7 ');
 }

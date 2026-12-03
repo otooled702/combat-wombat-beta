@@ -1,0 +1,47 @@
+/* ================================================================
+   Quick Reference window (26c-quick-reference.js)
+   ================================================================ */
+.qrefmodal{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+.qrefmodal .qrefbody2{display:flex;flex-direction:column;gap:10px;overflow:hidden;min-height:0}
+.qrefctl{display:grid;gap:8px}
+.qreflab{font-size:12.5px;font-weight:700;color:var(--muted)}
+.qrefctl .mmsearch{width:100%;min-height:42px}
+.qreflist{overflow:auto;min-height:0;flex:1 1 auto;display:grid;gap:6px;align-content:start;padding-right:2px}
+.qrefcount{margin:0}
+.qrefitem{border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.qrefitem>summary{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:baseline;padding:9px 12px;cursor:pointer;list-style:none;min-height:44px}
+.qrefitem>summary::-webkit-details-marker{display:none}
+.qrefitem>summary .qrefname{font-weight:700}
+.qrefitem>summary small{grid-column:1;color:var(--muted)}
+.qrefitem>summary .qrefkind{grid-column:2;grid-row:1/3;align-self:center;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.qrefitem[open]{border-color:var(--now)}
+.qrefitem .qrefbody{padding:0 12px 10px;display:grid;gap:6px;font-size:14px;line-height:1.4}
+.qrefitem .qrefbody p{margin:0}
+@media (max-width:640px){
+  .qrefmodal{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+}
+
+/* ================================================================
+   Campaign window and menu item (24b-campaigns.js)
+   ================================================================ */
+.ncampname{display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.2;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ncampname:empty{display:none}
+.camprow.on{border-color:var(--now)}
+.camph{margin:16px 0 8px;font-size:15px}
+.campact{display:flex;flex-wrap:wrap;gap:8px}
+.campact .btn{flex:1 1 200px;min-height:44px}
+.campnew{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.encscope{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.encscope span{font-weight:700}
+
+/* spells show their details up front, like the library's spell list */
+.qrefspell{padding:9px 12px 10px;display:grid;gap:3px}
+.qrefspell .qrefsh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.qrefspell .qrefname{font-weight:700}
+.qrefspell .qrefkind{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.qrefspell small{color:var(--muted)}
+.qrefspell .qrefeff{margin:2px 0 0;font-size:14px}
+.qrefspell .qrefmeta{margin:0;font-size:13px;color:var(--muted)}
+.qrefdesc>summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0;width:max-content;max-width:100%}
+.qrefdesc>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:4px}
+.qrefdesc .spdbody{font-size:14px;line-height:21px;padding:4px 0 6px}
