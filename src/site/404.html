@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Combat Wombat</title>
+<script>
+/* Game links look like  <site>/g/<slug>  or  <site>/g/<slug>/player|monitor . Pages has no such files, so it serves this page,
+   which sends the visitor to the app with the game link name in the address. */
+(function(){
+  var p=location.pathname, m=/^(.*?\/)g\/([a-z0-9-]+)\/?(player|monitor)?\/?$/i.exec(p);
+  if(m){location.replace(m[1]+'app.html?g='+encodeURIComponent(m[2].toLowerCase())+(m[3]?'#'+m[3].toLowerCase():''));return;}
+  document.addEventListener('DOMContentLoaded',function(){var a=document.getElementById('home'); a.href=p.replace(/\/[^\/]*$/,'/').split('/g/')[0]+'/';});
+})();
+</script>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;background:#f6f3ee;color:#1a1a1a}main{max-width:420px;padding:24px;text-align:center}a{color:inherit}</style>
+</head><body><main><h1>Page not found</h1><p>That page doesn’t exist. <a id="home" href="./">Go to Combat Wombat</a>.</p></main></body></html>

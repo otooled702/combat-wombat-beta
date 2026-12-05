@@ -75,15 +75,20 @@ Functions: (none at top level)
 *15. Theme and render*
 Functions: `applyTheme`, `fitWordmark`, `render`
 
-### 16-live-link.js  (143 lines, 7 KB)
+### 16-live-link.js  (149 lines, 8 KB)
 *16. Live link*
 Functions: `liveSoon`, `liveNow`, `pubHp`, `pubC`, `buildSnapshot`
+
+### 16b-game-link.js  (188 lines, 13 KB)
+*16b. Game link (beta only)*
+Constants: `GAME_RESERVED`, `GAME`
+Functions: `gameSlugOk`, `gameSlugClean`, `gameFromUrl`, `gameDir`, `gameUrl`, `gameDevId`, `monitorState`, `liveMonNow`, `gameBanner`, `gameChooserScreen`, `gameStatusText`, `gameQrStatus`, `renderGameQr`, `gameErr`
 
 ### 17-phone-requests-dm-side.js  (93 lines, 4 KB)
 *17. Phone requests (DM side)*
 Functions: `statsApply`, `applyStatsOp`, `claimedPid`, `applyPhoneOp`, `handlePeers`
 
-### 18-qr-codes.js  (24 lines, 1 KB)
+### 18-qr-codes.js  (25 lines, 1 KB)
 *18. QR codes*
 Functions: `pageLink`, `qrSvg`, `renderQr`
 
@@ -150,7 +155,7 @@ Functions: `demoIsDmView`, `demoData`, `demoRender`, `payOpen`, `payClose`, `pay
 *27c. Beta test accounts*
 Functions: `betaAccounts`, `betaAcctKey`, `betaCurrent`, `betaPlanLabel`, `betaInitials`, `betaSignInScreen`, `betaRender`, `betaMenu`, `betaForget`
 
-### 28-boot.js  (31 lines, 1 KB)
+### 28-boot.js  (33 lines, 1 KB)
 *28. Boot*
 Functions: (none at top level)
 
@@ -168,7 +173,7 @@ Functions: (none at top level)
 - `10-skin-feywild.css`: 53 lines, 4 KB. Feywild: wildly coloured. Violet night, neon pink, cyan and lime, everything glowing
 - `11-left-menu-and-combat-bar.css`: 684 lines, 48 KB. Left menu + combat bar
 - `12-quick-reference.css`: 48 lines, 3 KB. Quick Reference window (26c-quick-reference.js)
-- `12b-resist-icons.css`: 13 lines, 1 KB. Resistance icons on the DM card (12b-resist-icons.js)
+- `12b-resist-icons.css`: 22 lines, 1 KB. Resistance icons on the DM card (12b-resist-icons.js)
 - `13-skin-frost-ice.css`: 16 lines, 18 KB. 
 - `14-contrast.css`: 42 lines, 2 KB. 
 - `15-demo.css`: 105 lines, 8 KB. Beta build only: test-account sign-in and the account row (27c-beta-accounts.js)

@@ -110,7 +110,7 @@ def build(demo=False, beta=False):
     if beta:
         js = js.replace(BETA_FLAG, 'var BETA=true;')
     out = tpl
-    for key, val in (('{{FAVICON}}', favicon_uri()), ('{{CSS}}', css), ('{{DEMODATA}}', read('data', 'demo.json') if (demo or beta) else 'null'), ('{{QRLIB}}', read('vendor', 'qrcode-generator-1.4.4.js')), ('{{MMDATA}}', read('data', 'monsters.json')), ('{{SPDATA}}', read('data', 'spells.json')), ('{{JS}}', js)):
+    for key, val in (('{{FAVICON}}', favicon_uri()), ('{{CSS}}', css), ('{{DEMODATA}}', read('data', 'demo.json') if (demo or beta) else 'null'), ('{{QRLIB}}', read('vendor', 'qrcode-generator-1.4.4.js')), ('{{P2PLIB}}', read('vendor', 'peerjs-1.5.5.min.js') if beta else ''), ('{{MMDATA}}', read('data', 'monsters.json')), ('{{SPDATA}}', read('data', 'spells.json')), ('{{JS}}', js)):
         if out.count(key) != 1:
             raise SystemExit('template problem: %s appears %d times' % (key, out.count(key)))
         out = out.replace(key, val)

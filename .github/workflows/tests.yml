@@ -18,6 +18,8 @@ jobs:
         run: |
           python3 -m pip install playwright pillow
           python3 -m playwright install --with-deps chromium
+      - name: Install a local PeerJS broker for the game-link test
+        run: npm install --no-save peer
       - name: Build
         run: python3 build.py --check
       - name: Full test suite

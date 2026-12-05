@@ -20,7 +20,7 @@ var Link=(function(){
   function readLocal(){var raw=lsGet(SNAP_KEY); if(raw)applyStr(raw);}
   function emitRoom(str){
     if(!room)return;
-    var t=ascii(str), q=Date.now()*1000+(seq++%1000), size=3000, n=Math.max(1,Math.ceil(t.length/size));
+    var t=ascii(str), q=Date.now()*1000+(seq++%1000), size=room.direct?1e9:3000, n=Math.max(1,Math.ceil(t.length/size));
     for(var i=0;i<n;i++)room.emit('snap',{q:q,i:i,n:n,d:t.substr(i*size,size)}).catch(function(){});
   }
   function onRoomMsg(m){
@@ -31,6 +31,14 @@ var Link=(function(){
       if(d.q>lastApplied){lastApplied=d.q;applyStr(a.parts.join(''));}
       Object.keys(asm).forEach(function(k){if(Number(k)<=d.q)delete asm[k];});
     }
+  }
+  function attach(r){
+    if(!r)return; room=r;
+    r.on('snap',onRoomMsg,function(){});
+    if(r.direct)r.on('mon',function(m){if(m&&m.data&&window.__bmPush)window.__bmPush(m.data);},function(){});
+    r.onPeers(function(ch){roomPeers=ch.peers.slice(); firePeers(); if(ch.joined&&ch.joined.length){if(lastStr)emitRoom(lastStr); if(typeof liveMonNow==='function')liveMonNow();}},function(){});
+    r.onConnection(function(ok){if(connCb)connCb(ok);},function(){});
+    if(Object.keys(myPres).length)r.presence(myPres).catch(function(){});
   }
   function postPres(){if(bc)try{bc.postMessage({k:'pres',tab:tabId,presence:myPres});}catch(e){}}
   return {
@@ -48,15 +56,13 @@ var Link=(function(){
         setInterval(function(){var n=0;Object.keys(localPeers).forEach(function(t){if(Date.now()-localPeers[t].ts>14000){delete localPeers[t];n++;}}); if(n)firePeers();},4000);
       }
       if(window.claude&&window.claude.use){
-        window.claude.use('room').then(function(r){
-          if(!r)return; room=r;
-          r.on('snap',onRoomMsg,function(){});
-          r.onPeers(function(ch){roomPeers=ch.peers.slice(); firePeers(); if(ch.joined&&ch.joined.length&&lastStr)emitRoom(lastStr);},function(){});
-          r.onConnection(function(ok){if(connCb)connCb(ok);},function(){});
-          if(Object.keys(myPres).length)r.presence(myPres).catch(function(){});
-        }).catch(function(){});
-      }
+        window.claude.use('room').then(function(r){attach(r);}).catch(function(){});
+      }else if(typeof Game!=='undefined')Game.boot();   /* no claude.ai room: the beta's peer-to-peer game link */
     },
+    useRoom:function(r){attach(r);},
+    dropRoom:function(){room=null; roomPeers=[]; firePeers();},
+    publishMon:function(str){if(room&&room.emitMon)room.emitMon(str);},
+    hasMonitors:function(){return !!(room&&room.hasMonitors&&room.hasMonitors());},
     publish:function(obj){
       lastStr=JSON.stringify(obj);
       try{localStorage.setItem(SNAP_KEY,lastStr);if(bc)bc.postMessage({k:'snap'});}catch(e){}
@@ -86,7 +92,7 @@ var liveTimer=null;
 
 function liveSoon(){if(testMode||shellMode!=='dm')return; clearTimeout(liveTimer); liveTimer=setTimeout(liveNow,140);}
 
-function liveNow(){if(shellMode!=='dm')return; Link.publish(buildSnapshot());}
+function liveNow(){if(shellMode!=='dm')return; Link.publish(buildSnapshot()); if(typeof liveMonNow==='function')liveMonNow();}
 
 setInterval(function(){if(shellMode==='dm')liveNow();},15000);
 

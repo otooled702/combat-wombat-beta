@@ -5,7 +5,7 @@
 
 var LIB_OK=false;
 function fresh(){return {v:2,libV:2,customSpells:[],stars:[],folders:[],folderOf:{},rev:0,ep:uid(),party:[],library:[],encounters:[],campaigns:[],camp:'',encName:null,encCamp:null,images:{},claims:{},opSeen:[],combatants:[],round:0,started:false,paused:false,rfi:false,turnId:null,seq:0,
-  settings:{trackPC:true,trackNPC:true,pcHp:'exact',npcHp:'status',autoStats:false,cardMode:'scroll',crowd:'shrink',skin:'spark',skinV:2,fontSize:'normal',reactionReset:'turn',rxShow:'pc',acShow:'default',resIcons:false,imgShow:'on',phoneEdit:true,tvQr:false,sfxTv:true,sfxDm:false,sfxVol:'med',sfxTurn:true,sfxHit:true,sfxEnd:true,sfxCond:true,sfxTimer:true,fxFlash:true,fxNums:'pc',cbMarks:false,showNames:true},
+  settings:{trackPC:true,trackNPC:true,pcHp:'exact',npcHp:'status',autoStats:false,cardMode:'scroll',crowd:'shrink',skin:'spark',skinV:2,fontSize:'normal',reactionReset:'turn',rxShow:'pc',acShow:'default',resIcons:false,slug:'',imgShow:'on',phoneEdit:true,tvQr:false,sfxTv:true,sfxDm:false,sfxVol:'med',sfxTurn:true,sfxHit:true,sfxEnd:true,sfxCond:true,sfxTimer:true,fxFlash:true,fxNums:'pc',cbMarks:false,showNames:true},
   timer:{mode:'off',scope:'turn',secs:60,cmins:60,showPlayers:true,elapsed:0,startedAt:null,running:false}};}
 
 /* Fills in whatever a saved table is missing. Local saves and the account copy both come through here,

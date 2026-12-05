@@ -5,7 +5,9 @@
 
 if((location.hash||'').toLowerCase()==='#selftest'){
   runSelfTests();
-}else if(BETA&&!betaAcct){
+}else if(BETA&&GAME&&!GAME.view){
+  gameChooserScreen();
+}else if(BETA&&!betaAcct&&!GAME){
   betaSignInScreen();
 }else{
 var wasLibV=state.libV; libMigrate(state); LIB_OK=true; if(wasLibV!==state.libV)persist();

@@ -3879,8 +3879,68 @@ def t_resist_icons(b):
     errs += dm._errs; ctx.close()
     check('no page errors', not errs, errs)
 
+def t_game_link(b):
+    """Beta game link: the DM picks a link name; a Monitor and a Player screen join it through a PeerJS broker (a local one here)."""
+    import subprocess, socket, shutil
+    here = os.path.dirname(os.path.abspath(__file__))
+    cands = [os.environ.get('CW_PEER_DIR', ''), here, os.path.dirname(here)]
+    base = next((c for c in cands if c and os.path.isdir(os.path.join(c, 'node_modules', 'peer'))), None)
+    if not base or not shutil.which('node'):
+        print('  (t_game_link skipped: needs node and `npm install --no-save peer`)'); return
+    s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close()
+    srv = subprocess.Popen(['node', os.path.join(here, 'peer_server.js'), str(port)], cwd=base, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=dict(os.environ, NODE_PATH=os.path.join(base, 'node_modules')))
+    try:
+        srv.stdout.readline()
+        init = "window.__P2P_BROKER={host:'127.0.0.1',port:%d,path:'/',secure:false,key:'peerjs'};" % port
+        burl = URL.replace('initiative-tracker.html', 'beta.html')
+        ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
+        def mk(url, size=(1440, 900)):
+            p = ctx.new_page(); p.set_viewport_size({'width': size[0], 'height': size[1]}); p.add_init_script(init); p.add_init_script("try{localStorage.setItem('bm-density','full')}catch(e){}")
+            p._errs = []; p.on('pageerror', lambda e, p=p: p._errs.append(str(e)))
+            p.goto(url); p.wait_for_timeout(600); return p
+        dm = mk(burl); dm.click('.betapick[data-id=sam]'); dm.wait_for_timeout(900)
+        dm.evaluate("document.querySelector('[data-act=qrOpen]').click()"); dm.wait_for_timeout(300)
+        check('the QR window asks for a link name', dm.locator('[data-gameslug]').count() == 1)
+        dm.fill('[data-gameslug]', 'x'); dm.click('[data-gameform] button[type=submit]')
+        check('a bad name is refused with a message', not dm.locator('#gameerr').is_hidden() and dm.locator('.qrcard').count() == 0)
+        dm.fill('[data-gameslug]', 'Friday Night!'); dm.click('[data-gameform] button[type=submit]'); dm.wait_for_timeout(2500)
+        check('the name is cleaned and the game goes live', 'Live' in dm.inner_text('#gamestat') and dm.input_value('[data-gameslug]') == 'friday-night', dm.inner_text('#gamestat'))
+        urls = dm.eval_on_selector_all('.qrurl', 'e=>e.map(x=>x.textContent)')
+        check('both QR codes use the link name', len(urls) == 2 and urls[0].endswith('/g/friday-night/player') and urls[1].endswith('/g/friday-night/monitor') and dm.locator('.qrbox svg').count() == 2, urls)
+        dm.keyboard.press('Escape'); dm.evaluate("document.querySelector('[data-act=qrClose]')&&document.querySelector('[data-act=qrClose]').click()")
+        # a hidden creature must never reach a remote Monitor
+        add_npc(dm, 'Ogre', 12, 59)
+        add_npc(dm, 'SecretLich', 20, 99); row(dm, 'SecretLich').locator('[data-act=hide]').first.click(); dm.wait_for_timeout(300)
+        ctx3 = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); ctx_main, ctx = ctx, ctx3; tv = mk(burl + '?g=friday-night#monitor', (1920, 1080)); ctx = ctx_main; tv.wait_for_timeout(3500)
+        txt = tv.inner_text('body')
+        check('a Monitor on another browser shows the table', tv.locator('.pcard').count() >= 1 and 'Ogre' in txt, txt[:200])
+        ls = tv.evaluate("JSON.stringify(Object.keys(localStorage).map(k=>localStorage.getItem(k)))")
+        check('and not the hidden creature', 'SecretLich' not in txt and 'SecretLich' not in ls, ('SecretLich' in txt, 'SecretLich' in ls))
+        add_npc(dm, 'Wyvern', 14, 30); tv.wait_for_timeout(2500)
+        check('changes reach the Monitor', 'Wyvern' in tv.inner_text('body'))
+        # a bare link offers the choice
+        bare = mk(burl + '?g=friday-night')
+        check('a bare link lets you pick Monitor or Player', bare.locator('[data-game=go]').count() == 2 and 'friday-night' in bare.inner_text('.betalead'))
+        bare.click('[data-view=player]'); bare.wait_for_timeout(3500)
+        check('Player opens its screen without signing in', bare.locator('.betasign').count() == 0 and 'Join the game' not in bare.inner_text('body'))
+        # a second DM cannot take the same name
+        ctx2 = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); ctx_main, ctx = ctx, ctx2; dm2 = mk(burl); ctx = ctx_main; dm2.click('.betapick[data-id=riley]'); dm2.wait_for_timeout(900)
+        dm2.evaluate("document.querySelector('[data-act=qrOpen]').click()"); dm2.wait_for_timeout(300)
+        dm2.fill('[data-gameslug]', 'friday-night'); dm2.click('[data-gameform] button[type=submit]'); dm2.wait_for_timeout(1000)
+        for _ in range(15):
+            if 'already in use' in dm2.inner_text('#gamestat'): break
+            dm2.wait_for_timeout(1000)
+        check('a second DM is told the name is taken and gets no QR codes', 'already in use' in dm2.inner_text('#gamestat') and dm2.locator('.qrcard').count() == 0, dm2.inner_text('#gamestat'))
+        dm.reload(); dm.wait_for_timeout(2500)
+        dm.evaluate("document.querySelector('[data-act=qrOpen]').click()"); dm.wait_for_timeout(400)
+        check('the DM keeps the name after a reload', 'Live' in dm.inner_text('#gamestat'), dm.inner_text('#gamestat'))
+        errs = dm._errs + tv._errs + bare._errs + dm2._errs
+        check('no page errors', not errs, errs); ctx.close()
+    finally:
+        srv.terminate()
+
 SUITE = [t_turn_engine, t_conditions, t_hp_and_death, t_groups, t_reactions_ready_legendary, t_ac_and_display, t_health_display,
-         t_library_clone_undo_images, t_tv, t_privacy, t_skins_and_settings, t_phone, t_phone_stale_tab_and_offline_sheet, t_effects, t_sound, t_colour_blind, t_views_and_names, t_cloud, t_card_and_half, t_rolling, t_clone_dialog, t_aoe, t_studio, t_spark, t_palettes_and_shadows, t_frost_feywild, t_top_bar, t_monitor_layout, t_mobile_dm, t_desktop_unchanged, t_aoe_conditions, t_aoe_conditions_mobile, t_target_attack, t_confirm_end, t_controls_and_labels, t_turn_shading, t_compact_layout, t_neutral_distinct, t_target_list, t_target_layout, t_monster_library, t_library_mobile, t_side_and_screen, t_button_centering, t_builder, t_name_generator, t_builder_mobile, t_card_controls, t_names_setting, t_collapse_cards, t_regroup, t_monitor_sizes, t_open_monitor, t_manage_combat, t_polish_round2, t_menu_width_and_icon, t_monitor_screen, t_monitor_round3, t_skins_round3, t_player_screen, t_round5_dm, t_round5_mobile, t_round5_phone, t_menu_close_x, t_target_round6, t_encounters, t_qr_blur, t_round7, t_campaigns, t_round7_phone_logo, t_library_tabs, t_settings_window, t_rx_hidden_landscape, t_editor_access, t_cards_round8, t_library_round8, t_add_window, t_standard_npcs, t_round9, t_round10, t_round11, t_round12, t_spells, t_lr_not_spent_on_heal, t_round13, t_round13_phone, t_round13_canvas, t_contrast_all_skins, t_demo, t_beta_accounts, t_round14, t_round14_touch, t_custom_spells, t_target_spell_layout, t_spell_fixes, t_spell_descriptions, t_phone_fixes_dec, t_quick_reference, t_campaign_switcher, t_resist_icons]
+         t_library_clone_undo_images, t_tv, t_privacy, t_skins_and_settings, t_phone, t_phone_stale_tab_and_offline_sheet, t_effects, t_sound, t_colour_blind, t_views_and_names, t_cloud, t_card_and_half, t_rolling, t_clone_dialog, t_aoe, t_studio, t_spark, t_palettes_and_shadows, t_frost_feywild, t_top_bar, t_monitor_layout, t_mobile_dm, t_desktop_unchanged, t_aoe_conditions, t_aoe_conditions_mobile, t_target_attack, t_confirm_end, t_controls_and_labels, t_turn_shading, t_compact_layout, t_neutral_distinct, t_target_list, t_target_layout, t_monster_library, t_library_mobile, t_side_and_screen, t_button_centering, t_builder, t_name_generator, t_builder_mobile, t_card_controls, t_names_setting, t_collapse_cards, t_regroup, t_monitor_sizes, t_open_monitor, t_manage_combat, t_polish_round2, t_menu_width_and_icon, t_monitor_screen, t_monitor_round3, t_skins_round3, t_player_screen, t_round5_dm, t_round5_mobile, t_round5_phone, t_menu_close_x, t_target_round6, t_encounters, t_qr_blur, t_round7, t_campaigns, t_round7_phone_logo, t_library_tabs, t_settings_window, t_rx_hidden_landscape, t_editor_access, t_cards_round8, t_library_round8, t_add_window, t_standard_npcs, t_round9, t_round10, t_round11, t_round12, t_spells, t_lr_not_spent_on_heal, t_round13, t_round13_phone, t_round13_canvas, t_contrast_all_skins, t_demo, t_beta_accounts, t_round14, t_round14_touch, t_custom_spells, t_target_spell_layout, t_spell_fixes, t_spell_descriptions, t_phone_fixes_dec, t_quick_reference, t_campaign_switcher, t_resist_icons, t_game_link]
 if __name__ == '__main__':
     only = sys.argv[2:] if len(sys.argv) > 2 else None
     with sync_playwright() as p:
