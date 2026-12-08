@@ -185,3 +185,6 @@ document.addEventListener('input',function(e){
   var t=e.target; if(!t||!t.dataset||t.dataset.gameslug===undefined)return;
   var pv=document.querySelector('[data-gameprev]'); if(pv)pv.textContent=gameSlugClean(t.value)||'your-name';
 });
+
+/* Help (beta): the site's help page, next to the app */
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-act=helpOpen]'); if(!t)return; e.preventDefault(); window.open(gameDir()+'help.html','_blank','noopener');});

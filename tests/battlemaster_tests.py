@@ -3959,8 +3959,28 @@ def t_magical_damage(b):
     check('applying deals the full amount', hp(dm, 'Wraith') == '80', hp(dm, 'Wraith'))
     check('no page errors', not dm._errs, dm._errs); ctx.close()
 
+def t_help_page(b):
+    """Help: the beta menu has a Help item that opens help.html, and the site build produces a help page every section of which is linked."""
+    import subprocess, tempfile, re as _re
+    here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
+    out = tempfile.mkdtemp()
+    r = subprocess.run([sys.executable, os.path.join(root, 'tools', 'site', 'make_site.py'), out], capture_output=True, text=True)
+    check('the site builds with a help page', r.returncode == 0 and os.path.exists(os.path.join(out, 'help.html')), r.stderr[-300:])
+    h = open(os.path.join(out, 'help.html'), encoding='utf-8').read(); i = open(os.path.join(out, 'index.html'), encoding='utf-8').read()
+    ids = set(_re.findall(r'<section id="([a-z]+)"', h)); links = set(_re.findall(r'<li><a href="#([a-z]+)">', h))
+    check('every section is in the contents', len(ids) >= 8 and ids == links, (ids ^ links))
+    check('the landing page links to it and no longer says phones only work in one browser', 'href="help.html"' in i and 'same browser' not in i)
+    check('no unfilled placeholders', '{{' not in h)
+    burl = URL.replace('initiative-tracker.html', 'beta.html')
+    ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); dm = page(ctx); dm.goto(burl); dm.wait_for_timeout(600)
+    dm.click('.betapick[data-id=sam]'); dm.wait_for_timeout(800)
+    check('the menu has a Help item', dm.locator('#lnav [data-act=helpOpen]').count() == 1)
+    with ctx.expect_page() as np_: dm.click('#lnav [data-act=helpOpen]')
+    check('it opens help.html next to the app in a new tab', np_.value.url.endswith('/help.html'), np_.value.url)
+    check('no page errors', not dm._errs, dm._errs); ctx.close()
+
 SUITE = [t_turn_engine, t_conditions, t_hp_and_death, t_groups, t_reactions_ready_legendary, t_ac_and_display, t_health_display,
-         t_library_clone_undo_images, t_tv, t_privacy, t_skins_and_settings, t_phone, t_phone_stale_tab_and_offline_sheet, t_effects, t_sound, t_colour_blind, t_views_and_names, t_cloud, t_card_and_half, t_rolling, t_clone_dialog, t_aoe, t_studio, t_spark, t_palettes_and_shadows, t_frost_feywild, t_top_bar, t_monitor_layout, t_mobile_dm, t_desktop_unchanged, t_aoe_conditions, t_aoe_conditions_mobile, t_target_attack, t_confirm_end, t_controls_and_labels, t_turn_shading, t_compact_layout, t_neutral_distinct, t_target_list, t_target_layout, t_monster_library, t_library_mobile, t_side_and_screen, t_button_centering, t_builder, t_name_generator, t_builder_mobile, t_card_controls, t_names_setting, t_collapse_cards, t_regroup, t_monitor_sizes, t_open_monitor, t_manage_combat, t_polish_round2, t_menu_width_and_icon, t_monitor_screen, t_monitor_round3, t_skins_round3, t_player_screen, t_round5_dm, t_round5_mobile, t_round5_phone, t_menu_close_x, t_target_round6, t_encounters, t_qr_blur, t_round7, t_campaigns, t_round7_phone_logo, t_library_tabs, t_settings_window, t_rx_hidden_landscape, t_editor_access, t_cards_round8, t_library_round8, t_add_window, t_standard_npcs, t_round9, t_round10, t_round11, t_round12, t_spells, t_lr_not_spent_on_heal, t_round13, t_round13_phone, t_round13_canvas, t_contrast_all_skins, t_demo, t_beta_accounts, t_round14, t_round14_touch, t_custom_spells, t_target_spell_layout, t_spell_fixes, t_spell_descriptions, t_phone_fixes_dec, t_quick_reference, t_campaign_switcher, t_resist_icons, t_game_link, t_magical_damage]
+         t_library_clone_undo_images, t_tv, t_privacy, t_skins_and_settings, t_phone, t_phone_stale_tab_and_offline_sheet, t_effects, t_sound, t_colour_blind, t_views_and_names, t_cloud, t_card_and_half, t_rolling, t_clone_dialog, t_aoe, t_studio, t_spark, t_palettes_and_shadows, t_frost_feywild, t_top_bar, t_monitor_layout, t_mobile_dm, t_desktop_unchanged, t_aoe_conditions, t_aoe_conditions_mobile, t_target_attack, t_confirm_end, t_controls_and_labels, t_turn_shading, t_compact_layout, t_neutral_distinct, t_target_list, t_target_layout, t_monster_library, t_library_mobile, t_side_and_screen, t_button_centering, t_builder, t_name_generator, t_builder_mobile, t_card_controls, t_names_setting, t_collapse_cards, t_regroup, t_monitor_sizes, t_open_monitor, t_manage_combat, t_polish_round2, t_menu_width_and_icon, t_monitor_screen, t_monitor_round3, t_skins_round3, t_player_screen, t_round5_dm, t_round5_mobile, t_round5_phone, t_menu_close_x, t_target_round6, t_encounters, t_qr_blur, t_round7, t_campaigns, t_round7_phone_logo, t_library_tabs, t_settings_window, t_rx_hidden_landscape, t_editor_access, t_cards_round8, t_library_round8, t_add_window, t_standard_npcs, t_round9, t_round10, t_round11, t_round12, t_spells, t_lr_not_spent_on_heal, t_round13, t_round13_phone, t_round13_canvas, t_contrast_all_skins, t_demo, t_beta_accounts, t_round14, t_round14_touch, t_custom_spells, t_target_spell_layout, t_spell_fixes, t_spell_descriptions, t_phone_fixes_dec, t_quick_reference, t_campaign_switcher, t_resist_icons, t_game_link, t_magical_damage, t_help_page]
 if __name__ == '__main__':
     only = sys.argv[2:] if len(sys.argv) > 2 else None
     with sync_playwright() as p:

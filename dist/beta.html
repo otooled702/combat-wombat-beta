@@ -4771,7 +4771,7 @@ var DEMO=false/*@demo*/;
 /* The beta build (dist/beta.html) adds test accounts that live only in this browser: each has its own
    storage, and the "free" one behaves exactly like the demo. See 27c-beta-accounts.js. */
 var BETA=true;
-var APP_VERSION='0.9.0-beta.9';
+var APP_VERSION='0.9.0-beta.10';
 var betaAcct=BETA?betaCurrent():null;
 if(betaAcct&&betaAcct.plan==='free')DEMO=true;
 var KEY=BETA?'cw-beta-'+(betaAcct?betaAcct.id:'signed-out'):(DEMO?'combat-wombat-demo':'initiative-tracker-v1');
@@ -5530,6 +5530,7 @@ function buildNavHTML(){
     '<button type="button" class="nitem" data-act="qrefOpen" title="Quick Reference: look up spells, conditions and rules">'+ICONS.qref+'<span class="nl">Quick Reference</span></button>'+
     '<div class="nsep mob" role="separator"></div><div class="nbottom">'+
     '<button type="button" class="nitem" data-act="qrOpen" title="QR codes for players and the monitor">'+ICONS.qr+'<span class="nl">QR codes</span></button>'+
+    (BETA?'<button type="button" class="nitem" data-act="helpOpen" title="Help, opens in a new tab">'+ICONS.info+'<span class="nl">Help</span></button>':'')+
     '<button type="button" class="nitem" data-act="settingsOpen" aria-haspopup="dialog" title="Settings">'+ICONS.gear+'<span class="nl">Settings</span></button>'+(BETA?'<div class="betaacct" id="betaacct"></div>':'')+'</div>';
 }
 function buildDMShell(){
@@ -6910,6 +6911,9 @@ document.addEventListener('input',function(e){
   var t=e.target; if(!t||!t.dataset||t.dataset.gameslug===undefined)return;
   var pv=document.querySelector('[data-gameprev]'); if(pv)pv.textContent=gameSlugClean(t.value)||'your-name';
 });
+
+/* Help (beta): the site's help page, next to the app */
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-act=helpOpen]'); if(!t)return; e.preventDefault(); window.open(gameDir()+'help.html','_blank','noopener');});
 /* ================================================================
    17. Phone requests (DM side)
    Claims and the small whitelist of things a phone may ask for.

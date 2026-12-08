@@ -53,7 +53,7 @@ Functions: `turnIdx`, `after`, `startTurnEffects`, `endTurnEffects`, `beginTurn`
 *11. UI building blocks*
 Functions: `swHTML`, `segHTML`, `pips`, `failPips`
 
-### 12-dm-screen.js  (712 lines, 82 KB)
+### 12-dm-screen.js  (713 lines, 82 KB)
 *12. DM screen*
 Constants: `SET_CATS`, `LOGO_PATHS`, `LOGO_VB`, `WORDMARK_PATHS`, `ICONS`, `RES_TYPES`, `RES_LABEL`
 Functions: `nGroup`, `buildNavHTML`, `buildDMShell`, `narrowNav`, `closeNav`, `navTimerHTML`, `renderNav`, `setTile`, `setPreviewHTML`, `renderDrawer`, `wordmarkSVG`, `logoSVG`, `canFullScreen`, `logoLockup`, `pushMonitor`, `nowIntoView`, `openMonitor`, `placeMonitor`, `renderTimerPop`, `renderMonMini`, `renderTop`, `sheetPanel`, `resParse`, `resCompose`, `resField`, `resPanel`, `fmtText`, `fmtBox`, `sheetOpen`, `renderParty`, `renderPartyEdit`, `partyListHTML`, `libSummary`, `libRowsHTML`, `renderLibrary`, `condPanel`, `legPop`, `legHTML`, `deathHTML`, `acHTML`, `acPop`, `acShowRow`, `rxHTML`, `readyPanel`, `memberHTML`, `dispSeg`, `rowMenu`, `savePop`, `regroupPop`, `mergeCards`, `closeMenu`, `keepScroll`, `openPop`, `isCollapsed`, `rowHTML`, `renderList`
@@ -79,7 +79,7 @@ Functions: `applyTheme`, `fitWordmark`, `render`
 *16. Live link*
 Functions: `liveSoon`, `liveNow`, `pubHp`, `pubC`, `buildSnapshot`
 
-### 16b-game-link.js  (188 lines, 13 KB)
+### 16b-game-link.js  (191 lines, 14 KB)
 *16b. Game link (beta only)*
 Constants: `GAME_RESERVED`, `GAME`
 Functions: `gameSlugOk`, `gameSlugClean`, `gameFromUrl`, `gameDir`, `gameUrl`, `gameDevId`, `monitorState`, `liveMonNow`, `gameBanner`, `gameChooserScreen`, `gameStatusText`, `gameQrStatus`, `renderGameQr`, `gameErr`

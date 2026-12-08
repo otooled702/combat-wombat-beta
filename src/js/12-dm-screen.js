@@ -29,6 +29,7 @@ function buildNavHTML(){
     '<button type="button" class="nitem" data-act="qrefOpen" title="Quick Reference: look up spells, conditions and rules">'+ICONS.qref+'<span class="nl">Quick Reference</span></button>'+
     '<div class="nsep mob" role="separator"></div><div class="nbottom">'+
     '<button type="button" class="nitem" data-act="qrOpen" title="QR codes for players and the monitor">'+ICONS.qr+'<span class="nl">QR codes</span></button>'+
+    (BETA?'<button type="button" class="nitem" data-act="helpOpen" title="Help, opens in a new tab">'+ICONS.info+'<span class="nl">Help</span></button>':'')+
     '<button type="button" class="nitem" data-act="settingsOpen" aria-haspopup="dialog" title="Settings">'+ICONS.gear+'<span class="nl">Settings</span></button>'+(BETA?'<div class="betaacct" id="betaacct"></div>':'')+'</div>';
 }
 function buildDMShell(){

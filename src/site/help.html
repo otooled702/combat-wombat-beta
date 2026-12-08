@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combat Wombat help</title>
+<meta name="description" content="How to use Combat Wombat: running a fight, the Target window, the Library, and sharing with players.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;700;800&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Color Spray: the app's default skin. Black outlines, hard offset shadows, periwinkle, coral and chartreuse. */
+:root{--bg:#F8F8F2;--panel:#FFFFFF;--panel2:#F1F1E7;--line:#1A1A1A;--text:#1A1A1A;--muted:#5A5A5A;
+  --blue:#3F62E8;--blue-ink:#FFFFFF;--on:#EEF2FF;--lime:#B6C82D;--coral:#EE4B45;--link:#2447C9;
+  --fd:"League Spartan","Jost",system-ui,sans-serif;--fb:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--fb)}
+a{color:var(--link)}a:hover{color:var(--text)}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:32px 16px 48px;display:flex;flex-direction:column;gap:32px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header svg{height:48px;width:auto}
+.word{display:inline-flex;color:var(--text)}
+.word svg{height:44px;width:auto}
+.tag{padding:5px 11px 3px;border-radius:99px;background:var(--lime);color:var(--text);border:1.5px solid var(--line);font:700 12px/1 var(--fd);letter-spacing:.08em;text-transform:uppercase}
+.ver{margin-left:auto;color:var(--muted);font-size:15px}
+h1{margin:0;font:800 clamp(34px,6vw,56px)/1.02 var(--fd);letter-spacing:-.02em;padding-top:.1em}
+h1 .hl{background:linear-gradient(transparent 62%,var(--lime) 62%,var(--lime) 92%,transparent 92%)}
+h2{margin:0 0 12px;font:800 24px/1.1 var(--fd);padding-top:.1em}
+.lead{margin:14px 0 0;font-size:19px;max-width:60ch}
+.btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:.16em 24px 0;border-radius:12px;font:700 15px/1 var(--fd);letter-spacing:.07em;text-transform:uppercase;
+  text-decoration:none;border:1.5px solid var(--line);background:var(--panel);color:var(--text);box-shadow:4px 4px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.btn.primary{background:var(--blue);color:var(--blue-ink)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line);color:inherit}
+.btn.primary:hover{color:var(--blue-ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+section.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:24px;box-shadow:6px 6px 0 var(--line)}
+section.card.blue{box-shadow:6px 6px 0 var(--blue)}
+section.card.coral{box-shadow:6px 6px 0 var(--coral)}
+section.card.lime{box-shadow:6px 6px 0 var(--lime)}
+.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{text-align:left;padding:12px;border-bottom:1.5px solid var(--panel2);vertical-align:top}
+th{font:700 13px/1 var(--fd);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1.5px solid var(--line)}
+code{background:var(--on);padding:2px 7px;border-radius:6px;font-size:.88em}
+.plan{display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:99px;border:1.5px solid var(--line);font-size:14px;font-weight:600;background:#E8F0CF}
+.plan.free{background:var(--panel2)}
+.note{color:var(--muted);font-size:15px;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+ul.check{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:7px}
+ul.check li::marker{color:var(--blue)}
+footer{color:var(--muted);font-size:14px;line-height:1.6}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover,.btn:active{transform:none}}
+
+/* help page */
+.help{display:grid;grid-template-columns:230px 1fr;gap:32px;align-items:start}
+.toc{position:sticky;top:16px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:4px 4px 0 var(--line)}
+.toc b{font:800 13px/1 var(--fd);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.toc ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+article{display:flex;flex-direction:column;gap:28px;min-width:0}
+article section{scroll-margin-top:16px}
+article h3{margin:20px 0 6px;font:800 18px/1.2 var(--fd)}
+article p{margin:8px 0}
+article ul,article ol.steps{margin:8px 0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+kbd{font:600 .85em var(--fb);padding:1px 7px;border:1.5px solid var(--line);border-radius:6px;background:var(--panel2);box-shadow:0 2px 0 var(--line)}
+.tip{background:var(--on);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
+.tip b:first-child{font-family:var(--fd)}
+@media (max-width:760px){.help{grid-template-columns:1fr}.toc{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>{{LOGO}}<span class="word">{{WORDMARK}}</span><span class="tag">Beta</span><span class="ver">Version {{VERSION}}</span></header>
+<div class="btns" style="margin:0"><a class="btn" href="./">Beta home</a><a class="btn primary" href="app.html">Open the beta app</a></div>
+<main>
+<h1>Combat Wombat <span class="hl">help</span></h1>
+<p class="lead">How to run a fight, share it with your players and get the most from the Library. Press <kbd>Ctrl</kbd> <kbd>F</kbd> (or <kbd>&#8984;</kbd> <kbd>F</kbd>) to search this page.</p>
+<div class="help" style="margin-top:28px">
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol>
+<li><a href="#start">Get started</a></li>
+<li><a href="#fight">Run a fight</a></li>
+<li><a href="#cards">Cards</a></li>
+<li><a href="#target">The Target window</a></li>
+<li><a href="#library">Library and Quick Reference</a></li>
+<li><a href="#party">Party, campaigns and saved fights</a></li>
+<li><a href="#share">Players and the Combat Monitor</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#accounts">Beta accounts</a></li>
+<li><a href="#trouble">Troubleshooting</a></li>
+</ol></nav>
+<article>
+
+<section id="start" class="card blue"><h2>Get started</h2>
+<ol class="steps">
+<li><b>Sign in.</b> The beta opens on a sign-in screen. Pick a test account (see <a href="#accounts">Beta accounts</a>).</li>
+<li><b>Add your party.</b> Open the menu, choose <b>Add new &gt; Player</b> and enter the character, the player's name, hit points and armor class. Players you add are kept in <b>Party</b>, so they are there every session.</li>
+<li><b>Add the enemies.</b> Use <b>Add new &gt; NPC</b> for a quick enemy (a quantity and a "group" option help with packs of goblins), or <b>Add new &gt; Creature</b> to pick one from the Library with its full stats.</li>
+<li><b>Set initiative.</b> Enter each creature's initiative as you add it. Before you start, the d20 button in the top bar shows <b>Roll for initiative!</b> on the Combat Monitor and on players' phones.</li>
+<li><b>Start combat.</b> Press <b>Start combat</b>. The first card is highlighted and Round 1 begins.</li>
+</ol>
+<p class="note">On a phone the menu is behind the menu button at the top left.</p></section>
+
+<section id="fight" class="card"><h2>Run a fight</h2>
+<h3>The top bar</h3>
+<ul>
+<li><b>Next turn</b> and <b>Prev</b> move through the order. The round number goes up when the order wraps. Prev goes back a turn, and Undo goes back a change.</li>
+<li><b>Undo</b> reverses your last change: damage, healing, a condition, a turn.</li>
+<li><b>Target</b> opens the window for damage, healing, conditions and spells against several creatures at once (see <a href="#target">below</a>).</li>
+<li><b>Timer</b> sets a turn timer. It can show on the current card for the table.</li>
+<li><b>Focus / Full</b> chooses how much of each card is open. Focus opens only the card in turn, and you click any card to open it. Full opens every card.</li>
+<li><b>Resume</b> appears when combat is paused. While paused, the table sees a pause screen instead of the cards.</li>
+</ul>
+<h3>Keyboard shortcuts</h3>
+<ul><li><kbd>&rarr;</kbd> next turn</li><li><kbd>&larr;</kbd> previous turn</li><li><kbd>Ctrl</kbd> <kbd>Z</kbd> or <kbd>&#8984;</kbd> <kbd>Z</kbd> undo</li></ul>
+<h3>Ending</h3>
+<p><b>End combat</b> stops the fight and keeps everyone. <b>Manage encounter &gt; Start new</b> clears the table to begin again. Save the fight first if you want to come back to it.</p></section>
+
+<section id="cards" class="card coral"><h2>Cards</h2>
+<p>Each creature has a card showing initiative, hit points, armor class and conditions.</p>
+<ul>
+<li><b>Damage and healing:</b> type a number and press Damage or Heal. There are half and double buttons for saves and vulnerabilities. Temporary hit points are tracked separately and absorb damage first.</li>
+<li><b>Conditions:</b> add one from the conditions list. Tap a condition's info to read what it does. A condition can have a duration that runs out on its own.</li>
+<li><b>Reactions:</b> mark a reaction as used. They refresh on the creature's own turn or at the start of a new round, as you choose in Settings.</li>
+<li><b>Ready an action:</b> hold, fire or drop a readied action without losing turn order.</li>
+<li><b>Death saves:</b> a player at 0 hit points gets success and failure marks. Enemies are simply defeated.</li>
+<li><b>Legendary actions and resistances:</b> creatures from the Library that have them get counters you spend as they happen.</li>
+<li><b>The eye button</b> hides a creature from the players. A hidden creature is gone from the Combat Monitor and phones, and it never shows in the turn order they see.</li>
+<li><b>Armor class:</b> click it to set a temporary change or choose whether to show it to the table.</li>
+<li><b>Stats:</b> open a card's stat sheet for saves, attacks and notes. Players never see these.</li>
+<li><b>Groups:</b> a pack of identical NPCs is one group card with its own members. Damage individual members, split one off, or put creatures back in a group from the card menu.</li>
+</ul>
+<h3>Resistances on the card</h3>
+<p>In <b>Settings &gt; Table view &gt; Resistances</b>, a card shows boxed groups for <b>Vulnerable</b>, <b>Resistant</b> and <b>Immune</b>, with an icon for each damage type. Hover or focus an icon for its name. A small crossed-out sparkle on bludgeoning, piercing or slashing means "from nonmagical attacks".</p></section>
+
+<section id="target" class="card lime"><h2>The Target window</h2>
+<p>Press <b>Target</b> to act on several creatures at once. Tick the creatures (or use the Players / Enemies / Select all shortcuts), choose what to do, and press the button at the bottom.</p>
+<ul>
+<li><b>Damage:</b> enter an <b>Amount</b> and a <b>Damage type</b>. Use <b>+ Add damage</b> for mixed damage such as 8 slashing plus 3 fire.</li>
+<li><b>Magical damage:</b> bludgeoning, piercing and slashing each have a <b>(magical)</b> choice. A magical hit ignores resistance or immunity that only applies to nonmagical attacks.</li>
+<li><b>Apply resistances:</b> when ticked, resistances, immunities and vulnerabilities in a creature's stats change the damage automatically, and the preview shows the result for each creature.</li>
+<li><b>Attack roll</b> (optional) rolls to hit against each target's armor class.</li>
+<li><b>Saving throw</b> (optional) takes a DC. Roll for everyone, or set each result. A passed save halves the damage, or removes it, as you choose.</li>
+<li><b>Spells:</b> pick a spell from the list to fill in its damage, type, save and conditions for you.</li>
+<li><b>Condition</b> and <b>Heal</b> work the same way. Heal can also give temporary hit points.</li>
+</ul>
+<div class="tip"><b>Tip:</b> the window remembers what you typed if you close it by mistake, and it clears after you apply.</div></section>
+
+<section id="library" class="card"><h2>Library and Quick Reference</h2>
+<h3>Library</h3>
+<p>The Library has the SRD 5.2 creatures and spells, your favourites and your own NPCs. Open a creature to see its full stat block, or add it to the fight in one press. Saving throws that a creature doesn't list use its ability modifier, so none are blank.</p>
+<h3>Quick Reference</h3>
+<p>Open <b>Quick Reference</b> from the menu to search spells, conditions and core combat rules without opening the Target window. It never changes the fight, so it is also useful between sessions. Spells show their tags and effect, and <b>Description</b> opens the full text.</p></section>
+
+<section id="party" class="card blue"><h2>Party, campaigns and saved fights</h2>
+<ul>
+<li><b>Party</b> lists your saved players. Add them to a fight one at a time or all together, and edit or release them at any time.</li>
+<li><b>Campaign</b> in the menu switches between campaigns. Each has its own saved party and saved fights. Your first campaign takes the party and fights you already have. With no campaign selected you see everything.</li>
+<li><b>Manage encounter</b> has <b>Save</b>, <b>Save as&hellip;</b>, <b>Open&hellip;</b> and <b>Start new</b>. Opening a saved fight puts its creatures on the table. You can also start a new fight with a campaign's party.</li>
+</ul>
+<p class="note">Saving needs a subscription account in the beta. The no-subscription test account shows the Subscribe window instead.</p></section>
+
+<section id="share" class="card coral"><h2>Players and the Combat Monitor</h2>
+<h3>The Combat Monitor</h3>
+<p>A big view of initiative, health and conditions for a TV or a second screen. Open it from <b>Combat monitor &gt; Open new window</b> in the menu, or turn on the small <b>Preview</b>. It shows only what the table should see: no hidden creatures and no stat sheets.</p>
+<h3>Player screens</h3>
+<p>Players open the Player screen on their phones, pick their character and see the order, their own health and an alert when to get ready and when it's their turn. If you allow it in <b>Settings &gt; Players</b>, they can edit their own hit points, reaction, conditions and death saves. They can never change turn order.</p>
+<h3>Game links and QR codes</h3>
+<ol class="steps">
+<li>Open <b>QR codes</b> in the menu and enter a <b>link name</b>, for example <code>friday-night</code>. Use 3 to 40 letters, numbers and hyphens.</li>
+<li>Your link is <code>&hellip;/g/friday-night</code>. Opening it lets someone choose <b>Player screen</b> or <b>Combat Monitor</b>.</li>
+<li>Two QR codes skip that choice: one for players and one for the Combat Monitor. Show them on screen or print them. <code>/g/friday-night/player</code> and <code>/g/friday-night/monitor</code> go straight there.</li>
+</ol>
+<ul>
+<li>Your browser <b>is</b> the game. Keep the DM tab open while you play. If you close it, players see that the game isn't live and reconnect when it returns.</li>
+<li>A link name belongs to whoever is online with it. If another DM is already using it, you are told it's taken and can pick another. <b>Stop sharing</b> releases it.</li>
+<li>Devices connect straight to your browser. Some strict networks, such as office or school Wi-Fi, can block this. Try a phone off Wi-Fi if one won't connect.</li>
+<li>A Monitor on another device doesn't show creature pictures yet.</li>
+</ul></section>
+
+<section id="settings" class="card"><h2>Settings</h2>
+<p>Open <b>Settings</b> from the bottom of the menu.</p>
+<ul>
+<li><b>General:</b> which screen this device shows, hit point tracking for players and enemies, when reactions refresh, and the keyboard shortcuts.</li>
+<li><b>Appearance:</b> skins in light and dark, larger text on the Combat Monitor and colour-blind markers (shapes, labels and bar patterns).</li>
+<li><b>Table view:</b> what each card shows: player names, images, the timer, armor class, resistances and reactions. It also sets how health appears (word, bar or numbers) and how cards lay out when there are many creatures. A live preview follows your choices.</li>
+<li><b>Sound &amp; effects:</b> sounds for turns, hits, defeats, conditions and timer ticks, plus flash and damage-number effects on the Combat Monitor. The Monitor needs one tap on its screen before sound can start.</li>
+<li><b>Players:</b> whether players can edit their own character, a small QR code on the Combat Monitor, and how many phones are connected.</li>
+<li><b>About:</b> health words (Healthy above 75%, Wounded 51 to 75%, Bloodied 10 to 50%, Critical below 10%, Down at 0) and credits.</li>
+</ul></section>
+
+<section id="accounts" class="card lime"><h2>Beta accounts</h2>
+<p>The beta uses three test accounts with no passwords. They are saved only in your browser and anyone can use them, so don't enter anything private.</p>
+<ul>
+<li><b>Sam Rivera</b> (yearly plan) starts with a campaign under way. Saving works.</li>
+<li><b>Riley Chen</b> (monthly plan) starts empty, for building a party and a fight from scratch.</li>
+<li><b>Casey Moreno</b> (no subscription) gets the demo with the tour. Saving shows the Subscribe window.</li>
+</ul>
+<p>The account menu at the bottom of the left menu has <b>Reset this account</b> to start over and <b>Switch account</b>.</p></section>
+
+<section id="trouble" class="card coral"><h2>Troubleshooting</h2>
+<h3>A phone says the game isn't live</h3>
+<p>The DM's tab must be open and the link name must match. Check the link name in QR codes shows <b>Live</b>.</p>
+<h3>A phone keeps connecting</h3>
+<p>Some networks block direct connections. Switch the phone to mobile data, or the other way around, and try again.</p>
+<h3>"That link name is already in use"</h3>
+<p>Another DM has it right now. Pick a different name. If it was yours, wait a few seconds after closing the old tab and try again.</p>
+<h3>No sound on the Combat Monitor</h3>
+<p>Browsers need a tap on the page before they allow sound. Tap the Monitor once, and check that <b>Sound &amp; effects</b> is on.</p>
+<h3>My changes disappeared</h3>
+<p>In the beta everything is saved in this browser only. Clearing site data, using a private window or another browser starts empty.</p>
+<h3>Something looks wrong</h3>
+<p>Tell us on <a href="https://github.com/{{REPO}}/issues/new/choose">GitHub</a>. Say what you did, what you expected, the version ({{VERSION}}), the test account and your device and browser.</p></section>
+
+</article></div></main>
+<footer>
+<p style="margin:0">Creature and spell data from the System Reference Document 5.2 &copy; Wizards of the Coast LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Combat Wombat is not affiliated with or endorsed by Wizards of the Coast.</p>
+</footer>
+</div>
+</body>
+</html>
