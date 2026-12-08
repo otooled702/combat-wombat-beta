@@ -127,10 +127,10 @@ Functions: `campKey`, `campNames`, `campIs`, `partyView`, `campEncs`, `campParty
 *25. Clone dialog*
 Functions: `clSetMode`, `renderClone`, `doClone`
 
-### 26-target.js  (593 lines, 44 KB)
+### 26-target.js  (605 lines, 45 KB)
 *26. Target*
-Constants: `AOE_KINDS`, `DMG_TYPES`, `SPELLS`, `SPELL_BY`, `SP_TAG`, `SP_CLASS`, `SP_CLASS_AB`, `SP_SCHOOL`
-Functions: `dmgTypeLabel`, `spellsAll`, `spellGet`, `spTags`, `spTagChips`, `spHasTag`, `spLv`, `spCastTime`, `spEffect`, `spMeta`, `rollDice`, `spParts`, `spCount`, `spCastInfo`, `spDurRounds`, `spellSyncCast`, `spellConfigure`, `spellInput`, `spIsHeal`, `spRaiseMax`, `spHealFull`, `spHealFixed`, `spHealDice`, `spHealText`, `spellRollHeal`, `spellSelect`, `spellRoll`, `spellPickList`, `spellPaneHTML`, `spellAfter`, `aoeNew`, `aoeTargets`, `aoeUsable`, `aoeRole`, `aoeAmt`, `aoeCondName`, `aoeCondText`, `aoeSaveable`, `aoeAttTotal`, `aoeHit`, `aoeHitChip`, `aoeTypeMult`, `aoeAttDamage`, `aoePrev`, `aoePassEff`, `aoeSetRes`, `aoeSelCount`, `aoeReadyCount`, `aoeApplyLabel`, `aoeRefresh`, `aoeRowHTML`, `aoeNameCmp`, `aoeListHTML`, `renderAoe`, `aoeApply`, `aoeReset`, `aoeApplyCond`, `aoeApplyAtt`, `aoeConvertSel`
+Constants: `AOE_KINDS`, `DMG_TYPES`, `DMG_PHYS`, `SPELLS`, `SPELL_BY`, `SP_TAG`, `SP_CLASS`, `SP_CLASS_AB`, `SP_SCHOOL`
+Functions: `dmgTypeLabel`, `dmgTypeOpts`, `spellsAll`, `spellGet`, `spTags`, `spTagChips`, `spHasTag`, `spLv`, `spCastTime`, `spEffect`, `spMeta`, `rollDice`, `spParts`, `spCount`, `spCastInfo`, `spDurRounds`, `spellSyncCast`, `spellConfigure`, `spellInput`, `spIsHeal`, `spRaiseMax`, `spHealFull`, `spHealFixed`, `spHealDice`, `spHealText`, `spellRollHeal`, `spellSelect`, `spellRoll`, `spellPickList`, `spellPaneHTML`, `spellAfter`, `aoeNew`, `aoeTargets`, `aoeUsable`, `aoeRole`, `aoeAmt`, `aoeCondName`, `aoeCondText`, `aoeSaveable`, `aoeAttTotal`, `aoeHit`, `aoeHitChip`, `aoeTypeMult`, `aoeAttDamage`, `aoePrev`, `aoePassEff`, `aoeSetRes`, `aoeSelCount`, `aoeReadyCount`, `aoeApplyLabel`, `aoeRefresh`, `aoeRowHTML`, `aoeNameCmp`, `aoeListHTML`, `renderAoe`, `aoeApply`, `aoeReset`, `aoeApplyCond`, `aoeApplyAtt`, `aoeConvertSel`
 
 ### 26b-spell-library.js  (229 lines, 18 KB)
 *26b. Spell library*

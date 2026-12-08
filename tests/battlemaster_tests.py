@@ -3939,8 +3939,28 @@ def t_game_link(b):
     finally:
         srv.terminate()
 
+def t_magical_damage(b):
+    """Target > Damage: the amount box says Amount, and Bludgeoning/Piercing/Slashing have a (magical) form that gets past 'nonmagical' resistance."""
+    ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); dm = basic_table(ctx); nxt(dm)
+    add_npc(dm, 'Wraith', 10, 100)
+    dm.evaluate("(()=>{const k='initiative-tracker-v1',s=JSON.parse(localStorage.getItem(k));const c=s.combatants.find(x=>x.name==='Wraith');c.sheet=Object.assign({},c.sheet||{},{resist:'Bludgeoning, Piercing, and Slashing from nonmagical attacks',immune:'',vuln:''});localStorage.setItem(k,JSON.stringify(s));})()")
+    dm.reload(); dm.wait_for_timeout(800); nxt(dm); tgt(dm); mclick(dm, '[data-aoe=kind][data-v=dmg]')
+    check('the first damage box says Amount', dm.get_attribute('.aoemodal [data-aoein=aamt]', 'placeholder') == 'Amount')
+    opts = dm.eval_on_selector_all('.aoemodal [data-aoein=atype] option', 'els=>els.map(e=>e.textContent)')
+    check('each physical type has a magical form', all(x in opts for x in ('Bludgeoning (magical)', 'Piercing (magical)', 'Slashing (magical)')) and 'Fire (magical)' not in opts, opts)
+    mclick(dm, '.aoerow:has(b:text-is("Wraith")) .aoename'); mfill(dm, '[data-aoein=aamt]', '20')
+    msel(dm, '[data-aoein=atype]', label='Piercing'); dm.wait_for_timeout(100)
+    prev = lambda: dm.locator('.aoerow:has(b:text-is("Wraith")) [data-prev]').inner_text()
+    check('nonmagical piercing is halved', prev().startswith('100 → 90') and 'resists' in prev(), prev())
+    msel(dm, '[data-aoein=atype]', label='Piercing (magical)'); dm.wait_for_timeout(100)
+    check('magical piercing is not', prev().startswith('100 → 80') and 'resists' not in prev(), prev())
+    check('the choice stays selected', dm.eval_on_selector('.aoemodal [data-aoein=atype]', 'e=>e.selectedOptions[0].textContent') == 'Piercing (magical)')
+    mclick(dm, '[data-aoe=apply]'); dm.wait_for_timeout(200)
+    check('applying deals the full amount', hp(dm, 'Wraith') == '80', hp(dm, 'Wraith'))
+    check('no page errors', not dm._errs, dm._errs); ctx.close()
+
 SUITE = [t_turn_engine, t_conditions, t_hp_and_death, t_groups, t_reactions_ready_legendary, t_ac_and_display, t_health_display,
-         t_library_clone_undo_images, t_tv, t_privacy, t_skins_and_settings, t_phone, t_phone_stale_tab_and_offline_sheet, t_effects, t_sound, t_colour_blind, t_views_and_names, t_cloud, t_card_and_half, t_rolling, t_clone_dialog, t_aoe, t_studio, t_spark, t_palettes_and_shadows, t_frost_feywild, t_top_bar, t_monitor_layout, t_mobile_dm, t_desktop_unchanged, t_aoe_conditions, t_aoe_conditions_mobile, t_target_attack, t_confirm_end, t_controls_and_labels, t_turn_shading, t_compact_layout, t_neutral_distinct, t_target_list, t_target_layout, t_monster_library, t_library_mobile, t_side_and_screen, t_button_centering, t_builder, t_name_generator, t_builder_mobile, t_card_controls, t_names_setting, t_collapse_cards, t_regroup, t_monitor_sizes, t_open_monitor, t_manage_combat, t_polish_round2, t_menu_width_and_icon, t_monitor_screen, t_monitor_round3, t_skins_round3, t_player_screen, t_round5_dm, t_round5_mobile, t_round5_phone, t_menu_close_x, t_target_round6, t_encounters, t_qr_blur, t_round7, t_campaigns, t_round7_phone_logo, t_library_tabs, t_settings_window, t_rx_hidden_landscape, t_editor_access, t_cards_round8, t_library_round8, t_add_window, t_standard_npcs, t_round9, t_round10, t_round11, t_round12, t_spells, t_lr_not_spent_on_heal, t_round13, t_round13_phone, t_round13_canvas, t_contrast_all_skins, t_demo, t_beta_accounts, t_round14, t_round14_touch, t_custom_spells, t_target_spell_layout, t_spell_fixes, t_spell_descriptions, t_phone_fixes_dec, t_quick_reference, t_campaign_switcher, t_resist_icons, t_game_link]
+         t_library_clone_undo_images, t_tv, t_privacy, t_skins_and_settings, t_phone, t_phone_stale_tab_and_offline_sheet, t_effects, t_sound, t_colour_blind, t_views_and_names, t_cloud, t_card_and_half, t_rolling, t_clone_dialog, t_aoe, t_studio, t_spark, t_palettes_and_shadows, t_frost_feywild, t_top_bar, t_monitor_layout, t_mobile_dm, t_desktop_unchanged, t_aoe_conditions, t_aoe_conditions_mobile, t_target_attack, t_confirm_end, t_controls_and_labels, t_turn_shading, t_compact_layout, t_neutral_distinct, t_target_list, t_target_layout, t_monster_library, t_library_mobile, t_side_and_screen, t_button_centering, t_builder, t_name_generator, t_builder_mobile, t_card_controls, t_names_setting, t_collapse_cards, t_regroup, t_monitor_sizes, t_open_monitor, t_manage_combat, t_polish_round2, t_menu_width_and_icon, t_monitor_screen, t_monitor_round3, t_skins_round3, t_player_screen, t_round5_dm, t_round5_mobile, t_round5_phone, t_menu_close_x, t_target_round6, t_encounters, t_qr_blur, t_round7, t_campaigns, t_round7_phone_logo, t_library_tabs, t_settings_window, t_rx_hidden_landscape, t_editor_access, t_cards_round8, t_library_round8, t_add_window, t_standard_npcs, t_round9, t_round10, t_round11, t_round12, t_spells, t_lr_not_spent_on_heal, t_round13, t_round13_phone, t_round13_canvas, t_contrast_all_skins, t_demo, t_beta_accounts, t_round14, t_round14_touch, t_custom_spells, t_target_spell_layout, t_spell_fixes, t_spell_descriptions, t_phone_fixes_dec, t_quick_reference, t_campaign_switcher, t_resist_icons, t_game_link, t_magical_damage]
 if __name__ == '__main__':
     only = sys.argv[2:] if len(sys.argv) > 2 else None
     with sync_playwright() as p:

@@ -9,6 +9,16 @@
 var AOE_KINDS=[['dmg','Damage'],['spell','Spells'],['cond','Condition'],['heal','Heal']];
 var DMG_TYPES=['untyped','bludgeoning','piercing','slashing','acid','cold','fire','force','lightning','necrotic','poison','psychic','radiant','thunder'];
 function dmgTypeLabel(ty){return ty==='untyped'?'Unspecified':cap(ty);}
+/* Bludgeoning, piercing and slashing also come as "magical": they get past a creature's resistance or immunity to nonmagical attacks. */
+var DMG_PHYS=['bludgeoning','piercing','slashing'];
+function dmgTypeOpts(l){
+  var opt=function(v,sel,label){return '<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(label)+'</option>';};
+  return DMG_TYPES.map(function(ty){
+    var o=opt(ty,l.type===ty&&!l.mg,dmgTypeLabel(ty));
+    if(DMG_PHYS.indexOf(ty)>=0)o+=opt(ty+':m',l.type===ty&&!!l.mg,dmgTypeLabel(ty)+' (magical)');
+    return o;
+  }).join('');
+}
 
 /* ---------- Spells (SRD 5.2) ---------- */
 var SPELLS=[]; try{SPELLS=JSON.parse(document.getElementById('spdata').textContent);}catch(e){}
@@ -245,19 +255,21 @@ function aoeHitChip(t){
   return {cls:h.hit==null?'none':(h.hit?'pass':'fail'),text:h.hit==null?'Hit?':(h.hit?'Hit \u2713':'Miss \u2717'),title:h.why+(h.manual?'':' (tap to override)')};
 }
 /* Resistance, immunity and vulnerability are read from the creature's stats text, word by word. */
-function aoeTypeMult(c,type){
+function aoeTypeMult(c,type,mg){
   if(!ui.aoe.att.res||!type||type==='untyped')return 1;
   var sh=c.sheet||{}, re=new RegExp('\\b'+type+'\\b','i');
-  if(re.test(sh.immune||''))return 0;
-  var m=1; if(re.test(sh.resist||''))m*=0.5; if(re.test(sh.vuln||''))m*=2;
+  /* a magical hit ignores resistance or immunity that is only "from nonmagical attacks" */
+  var skip=function(f){return !!mg&&resiParse(sh[f],f).items.some(function(it){return it.t===type&&it.nm;});};
+  if(re.test(sh.immune||'')&&!skip('immune'))return 0;
+  var m=1; if(re.test(sh.resist||'')&&!skip('resist'))m*=0.5; if(re.test(sh.vuln||''))m*=2;
   return m;
 }
 function aoeAttDamage(t){
   var parts=[], total=0;
   ui.aoe.att.lines.forEach(function(l){
     var amt=parseInt(l.amt,10); if(isNaN(amt)||amt<=0)return;
-    var m=aoeTypeMult(t.c,l.type), r=ui.aoe.sv?ui.aoe.res[t.k]:null, sm=(r&&r.p&&l.sv!==false)?(ui.aoe.onSave==='none'?0:0.5):1, adj=Math.floor(amt*m*sm);
-    parts.push({amt:amt,type:l.type,adj:adj,m:m,saved:sm!==1}); total+=adj;
+    var m=aoeTypeMult(t.c,l.type,l.mg), r=ui.aoe.sv?ui.aoe.res[t.k]:null, sm=(r&&r.p&&l.sv!==false)?(ui.aoe.onSave==='none'?0:0.5):1, adj=Math.floor(amt*m*sm);
+    parts.push({amt:amt,type:l.type,mg:!!l.mg,adj:adj,m:m,saved:sm!==1}); total+=adj;
   });
   return {total:total,parts:parts};
 }
@@ -384,8 +396,8 @@ function renderAoe(soft){
         (at.info?'<p class="help aoeinfo">'+esc(at.info)+'</p>':'')+'</div>':'')+'</div>';
     top2='<div class="aoeatt">'+
       '<div class="aoelines" role="group" aria-label="Damage"><div class="aoedlh"><span>Damage</span><span>Damage type</span></div>'+at.lines.map(function(l,i){
-        return '<div class="aoedl"><input type="number" min="0" data-aoein="aamt" data-i="'+i+'" value="'+esc(l.amt)+'" placeholder="Damage" aria-label="Damage amount '+(i+1)+'"><select data-aoein="atype" data-i="'+i+'" aria-label="Damage type '+(i+1)+'">'+
-        DMG_TYPES.map(function(ty){return opt(ty,l.type===ty,dmgTypeLabel(ty));}).join('')+'</select>'+
+        return '<div class="aoedl"><input type="number" min="0" data-aoein="aamt" data-i="'+i+'" value="'+esc(l.amt)+'" placeholder="Amount" aria-label="Damage amount '+(i+1)+'"><select data-aoein="atype" data-i="'+i+'" aria-label="Damage type '+(i+1)+'">'+
+        dmgTypeOpts(l)+'</select>'+
         (A.sv?'<button type="button" class="chipbtn aoelsv'+(l.sv===false?'':' on')+'" data-aoe="lsave" data-i="'+i+'" aria-pressed="'+(l.sv!==false)+'" title="A passed save reduces this damage">'+(l.sv===false?'':'<span class="mmck" aria-hidden="true">\u2713</span>')+'Save</button>':'')+
         (at.lines.length>1?'<button type="button" class="icon" data-aoe="rmline" data-i="'+i+'" aria-label="Remove this damage">\u00d7</button>':'')+'</div>';}).join('')+
         '<button type="button" class="btn small ghost" data-aoe="addline">+ Add damage</button></div>'+
@@ -440,7 +452,7 @@ function aoeApply(){
 function aoeReset(){
   var A=ui.aoe;
   ui.aoe=Object.assign(aoeNew(),{kind:A.kind,spellTab:A.spellTab,sptag:A.sptag,sp:A.sp?Object.assign({},A.sp,{conc:false,info:''}):null,lastCaster:A.lastCaster,dc:A.sp?A.dc:'',spq:A.spq,splv:A.splv,lastHeal:A.lastHeal,ab:A.ab,adv:A.adv,onSave:A.onSave,sv:A.sv,cond:A.cond,condOp:A.condOp,
-    att:{use:A.att.use,roll:'',mod:A.att.mod,adv:A.att.adv,info:'',lines:A.att.lines.map(function(l){return {amt:'',type:l.type,sv:l.sv};}),res:A.att.res,hit:{}}});
+    att:{use:A.att.use,roll:'',mod:A.att.mod,adv:A.att.adv,info:'',lines:A.att.lines.map(function(l){return {amt:'',type:l.type,mg:l.mg,sv:l.sv};}),res:A.att.res,hit:{}}});
   ui.aoeOpen=false; renderAoe();
 }
 
@@ -485,7 +497,7 @@ function aoeApplyAtt(){
     });
     spellAfter(A,plan.filter(function(p){return !(A.sv&&A.res[p.t.k]&&A.res[p.t.k].p);}).map(function(p){return p.t;}));
     notes.unshift(at.use?'Attack '+roll+': '+hits.length+' hit'+(hits.length===1?'':'s')+(misses?', '+misses+' missed':''):'Damage: '+hits.length+' of '+T.length+' affected');
-    plan.forEach(function(p){notes.push(p.t.name+' takes '+p.d.total+' ('+p.d.parts.map(function(x){return x.adj+' '+x.type;}).join(', ')+')');});
+    plan.forEach(function(p){notes.push(p.t.name+' takes '+p.d.total+' ('+p.d.parts.map(function(x){return x.adj+' '+(x.mg?'magical ':'')+x.type;}).join(', ')+')');});
   });
 }
 
@@ -582,7 +594,7 @@ document.addEventListener('change',function(e){
   else if(k==='cdur'){f.dur=t.value; renderAoe();}
   else if(k==='cowner')f.owner=t.value;
   else if(k==='ccustom'){f.custom=t.value; renderAoe();}
-  else if(k==='atype'){A.att.lines[parseInt(t.dataset.i,10)].type=t.value; renderAoe();}
+  else if(k==='atype'){var ln=A.att.lines[parseInt(t.dataset.i,10)], tv=t.value.split(':'); ln.type=tv[0]; ln.mg=tv[1]==='m'; renderAoe();}
   else if(k==='ares'){A.att.res=t.checked; aoeRefresh();}
 });
 document.addEventListener('keydown',function(e){
