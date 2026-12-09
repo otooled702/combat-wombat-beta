@@ -165,7 +165,7 @@ Functions: (none at top level)
 - `02-base-and-controls.css`: 27 lines, 1 KB. Base
 - `03-shared-components.css`: 92 lines, 7 KB. Shared components
 - `04-dm-screen.css`: 203 lines, 13 KB. DM screen
-- `05-studio-finish.css`: 477 lines, 34 KB. Studio finish
+- `05-studio-finish.css`: 480 lines, 34 KB. Studio finish
 - `06-combat-monitor.css`: 164 lines, 13 KB. Combat Monitor
 - `07-phone-view.css`: 177 lines, 14 KB. Phone view
 - `08-skins.css`: 195 lines, 17 KB. Skins
@@ -177,7 +177,7 @@ Functions: (none at top level)
 - `13-skin-frost-ice.css`: 16 lines, 18 KB. 
 - `14-contrast.css`: 42 lines, 2 KB. 
 - `15-demo.css`: 105 lines, 8 KB. Beta build only: test-account sign-in and the account row (27c-beta-accounts.js)
-- `16-mobile.css`: 79 lines, 4 KB. short screens (a phone on its side): the bar scrolls away instead of covering the cards
+- `16-mobile.css`: 73 lines, 3 KB. short screens (a phone on its side): the bar scrolls away instead of covering the cards
 
 ## Data (`src/data/`)
 

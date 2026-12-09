@@ -638,8 +638,11 @@ body.dm .hp>.hpnums{grid-column:1}
 body.dm .hp>.bar{grid-column:2}
 body.dm .hp>.hpact{grid-column:1/-1}
 body.dm .hpact input{width:96px}
-body.dm .acshield{width:36px;height:44px}
+body.dm .acshield{width:38px;height:48px}
 body.dm .acshield b{font-size:17px}
+/* "AC" sits above the point of the shield in every skin and at every width */
+body.dm .acshield b{position:relative;top:-3px}
+body.dm .acshield small{position:relative;top:-7px;font-size:11px}
 body.dm .row>.conds{gap:8px}
 body.dm .members{padding-top:12px;gap:12px}
 body.dm .mem{padding:12px;gap:8px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair),0 1px 3px rgba(0,0,0,.10)}
@@ -2433,12 +2436,6 @@ body.dm.nav-min .lnav:not(.open) .betawho{display:none}
   .aoemodal .aoelist{max-height:none;overflow:visible}
   .aoemodal .aoectl .aoefoot{position:absolute;left:0;right:0;bottom:0;margin:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));
     background:var(--panel);border-top:1px solid var(--line);z-index:4}
-}
-
-/* ---- the AC shield on phones: lift "AC" off the point of the shield ---- */
-@media (max-width:700px){
-  body.dm .acshield small{position:relative;top:-7px;font-size:9px}
-  body.dm .acshield b{position:relative;top:-2px}
 }
 </style>
 </head>
@@ -4772,7 +4769,7 @@ var DEMO=false/*@demo*/;
 /* The beta build (dist/beta.html) adds test accounts that live only in this browser: each has its own
    storage, and the "free" one behaves exactly like the demo. See 27c-beta-accounts.js. */
 var BETA=true;
-var APP_VERSION='0.9.0-beta.12';
+var APP_VERSION='0.9.0-beta.13';
 var betaAcct=BETA?betaCurrent():null;
 if(betaAcct&&betaAcct.plan==='free')DEMO=true;
 var KEY=BETA?'cw-beta-'+(betaAcct?betaAcct.id:'signed-out'):(DEMO?'combat-wombat-demo':'initiative-tracker-v1');

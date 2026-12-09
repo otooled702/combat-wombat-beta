@@ -3749,6 +3749,13 @@ def t_phone_fixes_dec(b):
         worst[sk] = m.evaluate("""()=>{const sh=document.querySelector('.row .acshield'), sm=sh.querySelector('small'), a=sh.getBoundingClientRect(), t=sm.getBoundingClientRect();
           const half=a.width/2, dx=Math.max(Math.abs(t.left-(a.left+half)),Math.abs(t.right-(a.left+half))); return (a.top+a.height*(1-0.38*dx/half)-3.5)-t.bottom}""")
     check('phone: "AC" clears the outline in every skin (worst %.1f)' % min(worst.values()), min(worst.values()) >= 3, worst)
+    m.set_viewport_size({'width': 1100, 'height': 800}); m.wait_for_timeout(200)
+    wide = {}
+    for sk in ('spark', 'medieval', 'frost', 'feywild', 'forest'):
+        m.evaluate("k=>document.documentElement.setAttribute('data-skin',k)", sk); m.wait_for_timeout(120)
+        wide[sk] = m.evaluate("""()=>{const sh=document.querySelector('.row .acshield'), sm=sh.querySelector('small'), a=sh.getBoundingClientRect(), t=sm.getBoundingClientRect();
+          const half=a.width/2, dx=Math.max(Math.abs(t.left-(a.left+half)),Math.abs(t.right-(a.left+half))); return (a.top+a.height*(1-0.38*dx/half)-3.5)-t.bottom}""")
+    check('wider screens too (worst %.1f)' % min(wide.values()), min(wide.values()) >= 3, wide)
     errs += m._errs; ctx.close()
     # saves: every ability has one
     ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); dm = basic_table(ctx)

@@ -70,9 +70,3 @@
   .aoemodal .aoectl .aoefoot{position:absolute;left:0;right:0;bottom:0;margin:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));
     background:var(--panel);border-top:1px solid var(--line);z-index:4}
 }
-
-/* ---- the AC shield on phones: lift "AC" off the point of the shield ---- */
-@media (max-width:700px){
-  body.dm .acshield small{position:relative;top:-7px;font-size:9px}
-  body.dm .acshield b{position:relative;top:-2px}
-}

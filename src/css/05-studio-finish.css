@@ -272,8 +272,11 @@ body.dm .hp>.hpnums{grid-column:1}
 body.dm .hp>.bar{grid-column:2}
 body.dm .hp>.hpact{grid-column:1/-1}
 body.dm .hpact input{width:96px}
-body.dm .acshield{width:36px;height:44px}
+body.dm .acshield{width:38px;height:48px}
 body.dm .acshield b{font-size:17px}
+/* "AC" sits above the point of the shield in every skin and at every width */
+body.dm .acshield b{position:relative;top:-3px}
+body.dm .acshield small{position:relative;top:-7px;font-size:11px}
 body.dm .row>.conds{gap:8px}
 body.dm .members{padding-top:12px;gap:12px}
 body.dm .mem{padding:12px;gap:8px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--hair),0 1px 3px rgba(0,0,0,.10)}
