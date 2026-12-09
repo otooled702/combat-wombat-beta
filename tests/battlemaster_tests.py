@@ -3743,6 +3743,12 @@ def t_phone_fixes_dec(b):
       const half=a.width/2, dx=Math.max(Math.abs(t.left-(a.left+half)),Math.abs(t.right-(a.left+half))), edge=a.top+a.height*(1-0.38*dx/half)-3.5;   /* minus the 3px outline, so this is the gap to the visible edge */
       return {gap:edge-t.bottom,h:a.height}}""")
     check('phone: "AC" clears the pentagon outline by at least 3 px (gap %.1f)' % g['gap'], g['gap'] >= 3, g)
+    worst = {}
+    for sk in ('spark', 'light', 'daylight', 'medieval', 'frost', 'sparkd', 'slate', 'water', 'forest', 'mountain', 'fire', 'feywild'):
+        m.evaluate("k=>document.documentElement.setAttribute('data-skin',k)", sk); m.wait_for_timeout(120)
+        worst[sk] = m.evaluate("""()=>{const sh=document.querySelector('.row .acshield'), sm=sh.querySelector('small'), a=sh.getBoundingClientRect(), t=sm.getBoundingClientRect();
+          const half=a.width/2, dx=Math.max(Math.abs(t.left-(a.left+half)),Math.abs(t.right-(a.left+half))); return (a.top+a.height*(1-0.38*dx/half)-3.5)-t.bottom}""")
+    check('phone: "AC" clears the outline in every skin (worst %.1f)' % min(worst.values()), min(worst.values()) >= 3, worst)
     errs += m._errs; ctx.close()
     # saves: every ability has one
     ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); dm = basic_table(ctx)

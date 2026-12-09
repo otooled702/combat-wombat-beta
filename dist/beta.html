@@ -2437,7 +2437,8 @@ body.dm.nav-min .lnav:not(.open) .betawho{display:none}
 
 /* ---- the AC shield on phones: lift "AC" off the point of the shield ---- */
 @media (max-width:700px){
-  body.dm .acshield small{position:relative;top:-4px}
+  body.dm .acshield small{position:relative;top:-7px;font-size:9px}
+  body.dm .acshield b{position:relative;top:-2px}
 }
 </style>
 </head>
@@ -4771,7 +4772,7 @@ var DEMO=false/*@demo*/;
 /* The beta build (dist/beta.html) adds test accounts that live only in this browser: each has its own
    storage, and the "free" one behaves exactly like the demo. See 27c-beta-accounts.js. */
 var BETA=true;
-var APP_VERSION='0.9.0-beta.11';
+var APP_VERSION='0.9.0-beta.12';
 var betaAcct=BETA?betaCurrent():null;
 if(betaAcct&&betaAcct.plan==='free')DEMO=true;
 var KEY=BETA?'cw-beta-'+(betaAcct?betaAcct.id:'signed-out'):(DEMO?'combat-wombat-demo':'initiative-tracker-v1');

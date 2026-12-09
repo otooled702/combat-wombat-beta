@@ -177,7 +177,7 @@ Functions: (none at top level)
 - `13-skin-frost-ice.css`: 16 lines, 18 KB. 
 - `14-contrast.css`: 42 lines, 2 KB. 
 - `15-demo.css`: 105 lines, 8 KB. Beta build only: test-account sign-in and the account row (27c-beta-accounts.js)
-- `16-mobile.css`: 78 lines, 3 KB. short screens (a phone on its side): the bar scrolls away instead of covering the cards
+- `16-mobile.css`: 79 lines, 4 KB. short screens (a phone on its side): the bar scrolls away instead of covering the cards
 
 ## Data (`src/data/`)
 
