@@ -69,6 +69,21 @@ kbd{font:600 .85em var(--fb);padding:1px 7px;border:1.5px solid var(--line);bord
 .tip{background:var(--on);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
 .tip b:first-child{font-family:var(--fd)}
 @media (max-width:760px){.help{grid-template-columns:1fr}.toc{position:static}}
+
+/* search */
+.hsearch{margin-top:22px;position:relative;max-width:560px}
+.hsearch label{display:block;font:700 13px/1 var(--fd);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px}
+.hsearch input{width:100%;min-height:50px;padding:.1em 44px 0 16px;font:500 17px var(--fb);color:var(--text);background:var(--panel);border:1.5px solid var(--line);border-radius:12px;box-shadow:4px 4px 0 var(--line)}
+.hsearch input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.hsearch button{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border:0;border-radius:8px;background:transparent;font:700 20px/1 var(--fb);cursor:pointer;color:var(--muted)}
+.hsearch button:hover{color:var(--text);background:var(--panel2)}.hsearch button:focus-visible{outline:3px solid var(--blue)}
+.hsearch button[hidden]{display:none}
+.hsearch input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+#hcount{margin:10px 0 0;color:var(--muted);font-size:15px;min-height:1.5em}
+mark{background:var(--lime);color:var(--text);padding:0 2px;border-radius:3px}
+.hide{display:none!important}
+.hnone{display:none;text-align:center}
+.searching .hnone.on{display:block}
 </style>
 </head>
 <body>
@@ -77,8 +92,10 @@ kbd{font:600 .85em var(--fb);padding:1px 7px;border:1.5px solid var(--line);bord
 <div class="btns" style="margin:0"><a class="btn" href="./">Beta home</a><a class="btn primary" href="app.html">Open the beta app</a></div>
 <main>
 <h1>Combat Wombat <span class="hl">help</span></h1>
-<p class="lead">How to run a fight, share it with your players and get the most from the Library. Press <kbd>Ctrl</kbd> <kbd>F</kbd> (or <kbd>&#8984;</kbd> <kbd>F</kbd>) to search this page.</p>
-<div class="help" style="margin-top:28px">
+<p class="lead">How to run a fight, share it with your players and get the most from the Library. Search below, or press <kbd>/</kbd> to jump to the search box.</p>
+<form class="hsearch" role="search" onsubmit="return false"><label for="hq">Search the help</label><input id="hq" type="search" placeholder="Try: magical, QR, death saves, reactions" autocomplete="off" spellcheck="false"><button type="button" id="hclear" aria-label="Clear the search" hidden>&times;</button></form>
+<p id="hcount" role="status" aria-live="polite"></p>
+<div class="help" style="margin-top:12px">
 <nav class="toc" aria-label="On this page"><b>On this page</b><ol>
 <li><a href="#start">Get started</a></li>
 <li><a href="#fight">Run a fight</a></li>
@@ -214,10 +231,63 @@ kbd{font:600 .85em var(--fb);padding:1px 7px;border:1.5px solid var(--line);bord
 <h3>Something looks wrong</h3>
 <p>Tell us on <a href="https://github.com/{{REPO}}/issues/new/choose">GitHub</a>. Say what you did, what you expected, the version ({{VERSION}}), the test account and your device and browser.</p></section>
 
+<section class="card hnone" id="hnone"><h2>Nothing found</h2><p>No part of the help matches that. Try fewer or simpler words, or <a href="https://github.com/{{REPO}}/issues/new/choose">tell us what you were looking for</a>.</p></section>
 </article></div></main>
 <footer>
 <p style="margin:0">Creature and spell data from the System Reference Document 5.2 &copy; Wizards of the Coast LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Combat Wombat is not affiliated with or endorsed by Wizards of the Coast.</p>
 </footer>
 </div>
+<script>
+/* Search: every word must appear in a paragraph, list item or heading. Matching parts are shown with the words highlighted,
+   under their section title. Nothing is sent anywhere. */
+(function(){
+  var q=document.getElementById('hq'), clr=document.getElementById('hclear'), cnt=document.getElementById('hcount'), none=document.getElementById('hnone'), toc=document.querySelector('.toc');
+  var secs=[].slice.call(document.querySelectorAll('article > section[id]')).filter(function(x){return x.id!=='hnone';});
+  var blocks=[].slice.call(document.querySelectorAll('article section[id]:not(#hnone) li, article section[id]:not(#hnone) p, article section[id]:not(#hnone) .tip'));
+  var heads=[].slice.call(document.querySelectorAll('article section[id] h3'));
+  function unmark(){[].slice.call(document.querySelectorAll('mark')).forEach(function(m){var t=document.createTextNode(m.textContent); m.parentNode.replaceChild(t,m); t.parentNode.normalize();});}
+  function mark(el,words){
+    var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null), nodes=[], n; while((n=w.nextNode()))nodes.push(n);
+    var re=new RegExp('('+words.map(function(x){return x.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&');}).join('|')+')','gi');
+    nodes.forEach(function(t){
+      if(!re.test(t.nodeValue)){re.lastIndex=0;return;} re.lastIndex=0;
+      var f=document.createDocumentFragment(), last=0, v=t.nodeValue, m; re.lastIndex=0;
+      while((m=re.exec(v))){ if(m.index>last)f.appendChild(document.createTextNode(v.slice(last,m.index))); var k=document.createElement('mark'); k.textContent=m[0]; f.appendChild(k); last=m.index+m[0].length; if(m[0].length===0)re.lastIndex++; }
+      if(last<v.length)f.appendChild(document.createTextNode(v.slice(last))); t.parentNode.replaceChild(f,t);
+    });
+  }
+  function run(){
+    var raw=q.value.trim().toLowerCase(), words=raw.split(/\s+/).filter(function(x){return x;});
+    unmark(); clr.hidden=!q.value; document.body.classList.toggle('searching',!!words.length);
+    if(!words.length){[].concat(secs,blocks,heads).forEach(function(e){e.classList.remove('hide');}); none.classList.remove('on'); cnt.textContent=''; if(toc)toc.classList.remove('hide'); return;}
+    var hits=0, shownSecs=0;
+    blocks.forEach(function(b){b.classList.add('hide');});
+    heads.forEach(function(h){h.classList.add('hide');});
+    secs.forEach(function(sec){
+      var title=sec.querySelector('h2').textContent.toLowerCase(), all=words.every(function(w){return title.indexOf(w)>=0;}), any=0;
+      var bl=[].slice.call(sec.querySelectorAll('li, p, .tip'));
+      bl.forEach(function(b){
+        if(b.closest('.tip')&&b.classList.contains('tip')===false&&b.tagName==='P'&&b.closest('.tip'))return;
+        var txt=b.textContent.toLowerCase();
+        if(b.tagName==='LI'&&b.querySelector('ul,ol'))return;
+        if(all||words.every(function(w){return txt.indexOf(w)>=0;})){b.classList.remove('hide'); any++; var h=b, hd=null; while(h&&!hd){h=h.previousElementSibling; if(h&&h.tagName==='H3')hd=h;} if(!hd&&b.parentElement&&b.parentElement.previousElementSibling&&b.parentElement.previousElementSibling.tagName==='H3')hd=b.parentElement.previousElementSibling; if(hd)hd.classList.remove('hide');}
+      });
+      heads.forEach(function(h){if(sec.contains(h)&&!all&&words.every(function(w){return h.textContent.toLowerCase().indexOf(w)>=0;})){h.classList.remove('hide'); var n=h.nextElementSibling; while(n&&n.tagName!=='H3'){n.querySelectorAll&&[].slice.call(n.querySelectorAll('li,p')).forEach(function(x){x.classList.remove('hide');}); if(n.matches&&n.matches('p,.tip'))n.classList.remove('hide'); n=n.nextElementSibling;} any++;}});
+      if(all){bl.forEach(function(b){b.classList.remove('hide');}); heads.forEach(function(h){if(sec.contains(h))h.classList.remove('hide');}); any=Math.max(any,1);}
+      sec.classList.toggle('hide',!any); if(any){shownSecs++; hits+=any; mark(sec,words);}
+    });
+    if(toc)toc.classList.toggle('hide',false);
+    none.classList.toggle('on',!shownSecs);
+    cnt.textContent=shownSecs?(hits+' match'+(hits===1?'':'es')+' in '+shownSecs+' section'+(shownSecs===1?'':'s')+'.'):'';
+  }
+  q.addEventListener('input',run);
+  clr.addEventListener('click',function(){q.value=''; run(); q.focus();});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&q.value){q.value=''; run();}
+    else if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){e.preventDefault(); q.focus(); q.select();}
+  });
+  var m=/[?&]q=([^&#]*)/.exec(location.search); if(m){q.value=decodeURIComponent(m[1].replace(/\+/g,' ')); run();}
+})();
+</script>
 </body>
 </html>
